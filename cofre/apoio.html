@@ -1,0 +1,1158 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Apoio do Cofre JSON</title>
+<meta name="description" content="Material de apoio do trabalho final de IMD0029: arquivos em C, JSON escrito à mão, hexadecimal, senha sem eco, bytes aleatórios e cifra autenticada com o Monocypher (Argon2id e XChaCha20-Poly1305).">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<!-- GERADO: edite codigos/apoio/apoio_modelo.html e rode codigos/apoio/gerar_apoio.py -->
+<style>
+/* Mesmos tokens de cenarios.html e algoritmos_hash.html: ficha técnica em
+   coluna única, código em monoespaçada sobre superfície clara. */
+:root {
+  --bg: #F4F7FB; --surface: #FFFFFF; --tint: #E6EEF9; --line: #D9E2EE;
+  --ink: #0D1B3E; --muted: #45526B; --faint: #6B7A93;
+  --accent: #0B57A4; --accent-2: #2BA9E0; --on-accent: #FFFFFF;
+  --warn: #9A4A00; --warn-bg: #FFF3E6; --ok: #0A6B2E; --ok-bg: #E7F5EC;
+  --bad: #A3222A; --bad-bg: #FBE9EA; --axis: #B9C3D3; --str: #8A3B12;
+  --f-display: "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --f-body: "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --t-xs: 0.78rem; --t-sm: 0.875rem; --t-base: 1rem; --t-md: 1.125rem;
+  --t-lg: 1.4rem; --t-xl: 1.9rem; --t-2xl: clamp(2.1rem, 5.2vw, 3.6rem);
+  --r: 6px;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0A1222; --surface: #111C30; --tint: #16263F; --line: #24344F;
+    --ink: #E8EEF8; --muted: #AAB7CC; --faint: #8292AB;
+    --accent: #6AAEF2; --accent-2: #45C0F0; --on-accent: #06101F;
+    --warn: #F2A65A; --warn-bg: #2C1E10; --ok: #5BD08A; --ok-bg: #0F2A1B; --bad: #F08A8F; --bad-bg: #2E1416;
+    --axis: #3A4A66; --str: #F2B58A;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0A1222; --surface: #111C30; --tint: #16263F; --line: #24344F;
+  --ink: #E8EEF8; --muted: #AAB7CC; --faint: #8292AB;
+  --accent: #6AAEF2; --accent-2: #45C0F0; --on-accent: #06101F;
+  --warn: #F2A65A; --warn-bg: #2C1E10; --ok: #5BD08A; --ok-bg: #0F2A1B; --bad: #F08A8F; --bad-bg: #2E1416;
+  --axis: #3A4A66; --str: #F2B58A;
+  color-scheme: dark;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: 64px; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink);
+  font-family: var(--f-body); font-size: var(--t-base); line-height: 1.55;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+body::before { content: ""; display: block; height: 4px; background: linear-gradient(90deg, var(--accent), var(--accent-2)); }
+a { color: var(--accent); text-underline-offset: 2px; }
+a:focus-visible, pre:focus-visible { outline: 2px solid var(--accent-2); outline-offset: 2px; }
+code, .mono { font-family: var(--f-mono); font-size: 0.9em; }
+p code, li code, td code, dd code { background: var(--tint); padding: 0.05em 0.3em; border-radius: 3px; overflow-wrap: anywhere; }
+h1, h2, h3, h4 { font-family: var(--f-display); line-height: 1.2; margin: 0; text-wrap: balance; }
+h2 { font-size: var(--t-xl); font-weight: 750; letter-spacing: -0.01em; }
+h3 { font-size: var(--t-md); font-weight: 700; }
+h4 { font-size: var(--t-base); font-weight: 700; }
+p { margin: 0; }
+.wrap { max-width: 1120px; margin: 0 auto; padding-inline: max(16px, env(safe-area-inset-left, 0px)) max(16px, env(safe-area-inset-right, 0px)); }
+
+.nav { position: sticky; top: 0; z-index: 10; background: color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+.nav .wrap { display: flex; gap: 4px 16px; overflow-x: auto; padding-block: 10px; scrollbar-width: none; }
+.nav a { color: var(--muted); text-decoration: none; font-size: var(--t-sm); white-space: nowrap; }
+.nav a:hover { color: var(--accent); }
+.nav .marca { font-family: var(--f-mono); font-weight: 600; color: var(--accent); }
+
+.capa .wrap { padding-block: 48px 8px; display: grid; gap: 16px; }
+.eyebrow { font-family: var(--f-mono); font-size: var(--t-xs); letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); }
+.capa h1 { font-size: var(--t-2xl); font-weight: 800; letter-spacing: -0.02em; font-stretch: 92%; }
+.capa h1 span { color: var(--accent); }
+.capa .lede { font-size: var(--t-md); color: var(--muted); max-width: 70ch; }
+.como-ler { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 8px; }
+.como-ler p { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 12px 14px; font-size: var(--t-sm); color: var(--muted); }
+.como-ler b { color: var(--ink); }
+
+section.bloco { padding-block: 52px 8px; }
+.cab { display: grid; gap: 10px; margin-bottom: 22px; max-width: 74ch; }
+.cab p { color: var(--muted); }
+.texto { display: grid; gap: 12px; max-width: 74ch; color: var(--muted); margin-bottom: 18px; }
+.texto ul, .texto ol { margin: 0; padding-left: 1.2em; display: grid; gap: 6px; }
+.cite { font-family: var(--f-mono); font-size: 0.8em; text-decoration: none; white-space: nowrap; }
+#repositorio table { min-width: 820px; }
+#repositorio td code { white-space: nowrap; overflow-wrap: normal; }
+.norepo { font-size: var(--t-sm); color: var(--ink); background: var(--tint); border-left: 3px solid var(--accent-2); border-radius: 0 var(--r) var(--r) 0; padding: 8px 12px; }
+.nota { font-size: var(--t-sm); color: var(--faint); margin-top: 10px; max-width: 80ch; }
+
+.duas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }
+.duas > * { min-width: 0; }
+.duas.lado { grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); }
+.duas.lado pre.code { font-size: 0.76rem; }
+.duas.codigos pre.code { font-size: 0.74rem; padding-inline: 12px; }
+.pilha { display: grid; gap: 16px; }
+
+figure.cod { margin: 0; min-width: 0; }
+figure.cod figcaption { font-family: var(--f-mono); font-size: var(--t-xs); color: var(--faint); margin-bottom: 4px; }
+pre.code {
+  margin: 0; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r);
+  padding: 14px 16px; font-family: var(--f-mono); font-size: 0.8rem; line-height: 1.55;
+  overflow-x: auto; color: var(--ink); tab-size: 4;
+}
+pre.code .k { color: var(--accent); }
+pre.code .c { color: var(--faint); }
+pre.code .s { color: var(--str); }
+pre.term {
+  margin: 0; background: #0D1B3E; color: #DCE6F5; border-radius: var(--r); padding: 12px 14px;
+  font-family: var(--f-mono); font-size: 0.8rem; line-height: 1.5; overflow-x: auto; white-space: pre;
+}
+:root[data-theme="dark"] pre.term { background: #050B16; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) pre.term { background: #050B16; } }
+pre.term .p { color: #7FC4EE; }
+pre.term .c { color: #8C9AB3; }
+
+.tab { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); }
+table { width: 100%; border-collapse: collapse; font-size: var(--t-sm); }
+th, td { text-align: left; vertical-align: top; padding: 9px 12px; border-bottom: 1px solid var(--line); }
+thead th { font-family: var(--f-mono); font-size: var(--t-xs); letter-spacing: 0.06em; text-transform: uppercase; color: var(--faint); font-weight: 500; background: var(--tint); }
+tbody tr:last-child td, tbody tr:last-child th { border-bottom: 0; }
+tbody th { font-weight: 600; white-space: nowrap; }
+td { color: var(--muted); }
+
+.diagrama { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 12px; }
+.diagrama svg { display: block; min-width: 720px; width: 100%; height: auto; }
+.dg-box { fill: var(--surface); stroke: var(--axis); stroke-width: 1.5; }
+.dg-box.forte { fill: var(--tint); stroke: var(--accent); }
+.dg-box.segredo { fill: var(--surface); stroke: var(--accent-2); stroke-dasharray: 5 4; }
+.dg-t { fill: var(--ink); font-family: var(--f-display); font-size: 16px; font-weight: 700; }
+.dg-s { fill: var(--muted); font-family: var(--f-mono); font-size: 12.5px; }
+.dg-l { fill: var(--faint); font-family: var(--f-mono); font-size: 12px; }
+.dg-a { fill: none; stroke: var(--muted); stroke-width: 1.6; }
+.dg-head { fill: var(--muted); }
+
+.reco { background: var(--surface); border: 1px solid var(--accent); border-radius: var(--r); padding: 16px 18px; display: grid; gap: 8px; }
+.reco h3 { color: var(--accent); }
+.reco p, .reco li { font-size: var(--t-sm); color: var(--muted); }
+.reco ul { margin: 0; padding-left: 1.1em; display: grid; gap: 4px; }
+.trap { display: grid; grid-template-columns: auto 1fr; gap: 10px; background: var(--warn-bg); border-radius: var(--r); padding: 12px 14px; font-size: var(--t-sm); color: var(--ink); }
+.trap .ic { color: var(--warn); font-weight: 700; font-family: var(--f-mono); }
+.trap b { color: var(--warn); }
+
+.regras { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 28px; counter-reset: r; }
+.regra { display: grid; grid-template-columns: 2.2em 1fr; gap: 10px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+.regra::before { counter-increment: r; content: counter(r); font-family: var(--f-mono); font-weight: 600; color: var(--accent); font-size: var(--t-md); }
+.regra h4 { margin-bottom: 3px; }
+.regra p { font-size: var(--t-sm); color: var(--muted); }
+
+.refs { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; counter-reset: ref; }
+.refs li { display: grid; grid-template-columns: 3em 1fr; gap: 6px; font-size: var(--t-sm); color: var(--muted); }
+.refs li::before { counter-increment: ref; content: "[" counter(ref) "]"; font-family: var(--f-mono); color: var(--accent); }
+.refs li:target { background: var(--tint); border-radius: 4px; }
+.refs .tipo { display: inline-block; font-family: var(--f-mono); font-size: var(--t-xs); text-transform: uppercase; letter-spacing: 0.06em; border: 1px solid var(--line); border-radius: 3px; padding: 0 5px; margin-right: 6px; color: var(--faint); }
+.refs a { overflow-wrap: anywhere; }
+footer { margin-top: 56px; border-top: 1px solid var(--line); }
+footer .wrap { padding-block: 22px 32px; font-size: var(--t-sm); color: var(--faint); }
+
+@media (max-width: 900px) {
+  .duas, .duas.lado, .regras, .como-ler { grid-template-columns: minmax(0, 1fr); }
+  section.bloco { padding-block: 36px 4px; }
+}
+@media print {
+  .nav { display: none !important; }
+  body { background: #fff; }
+  section.bloco { padding-block: 18px 0; }
+  figure.cod, .tab, .diagrama, .regra { break-inside: avoid; }
+}
+</style>
+</head>
+<body>
+
+<nav class="nav" aria-label="Seções">
+  <div class="wrap">
+    <a class="marca" href="#topo">EDB1</a>
+    <a href="#repositorio">Repositório</a>
+    <a href="#visao">Visão geral</a>
+    <a href="#linha">Linha de comando</a>
+    <a href="#arquivos">Arquivos</a>
+    <a href="#json">JSON</a>
+    <a href="#hex">Hexadecimal</a>
+    <a href="#senha">Senha</a>
+    <a href="#aleatorio">Aleatório</a>
+    <a href="#cripto">Monocypher</a>
+    <a href="#exemplos">Exemplos</a>
+    <a href="#make">Makefile</a>
+    <a href="#cuidados">Cuidados</a>
+    <a href="#refs">Fontes</a>
+  </div>
+</nav>
+
+<header class="capa" id="topo">
+  <div class="wrap">
+    <p class="eyebrow">IMD0029 · Estrutura de Dados Básicas I · Trabalho final 2026.2</p>
+    <h1>Apoio do <span>cofre em safe.json</span></h1>
+    <p class="lede">Tudo o que o trabalho final pede e não é estrutura de dados: ler e gravar arquivo em C, escrever e ler o JSON do formato fixo, converter bytes em hexadecimal, pedir a senha sem mostrar na tela e cifrar com o Monocypher. A tabela hash continua sendo do grupo, com <a href="algoritmos_hash.html">Algoritmos do Cofre Hash</a> e <a href="cenarios.html">Cenários do Cofre Hash</a> para escolher a função e o tratamento de colisões.</p>
+    <div class="como-ler">
+      <p><b>Código que compila.</b> Cada trecho desta página vem de um arquivo na pasta <code>apoio/</code> do repositório do trabalho, com um <code>main</code> de teste ligado por <code>-DTESTE</code> (ou <code>-DEXEMPLO</code>, no da cifra). Pode copiar e adaptar.</p>
+      <p><b>O que fica com o grupo.</b> As funções marcadas com <code>TODO</code> no repositório: o <code>dict.c</code> inteiro, o leitor e o escritor do <code>safe.json</code>, a cifra das entradas seguras e o <code>main</code>. Esta página dá as peças; montar o programa é o trabalho.</p>
+      <p><b>Linux.</b> O trabalho roda e é corrigido no Linux. Todo o código daqui foi testado no gcc 12 (Debian 12) com <code>-fsanitize=address,undefined</code>, que no Linux também acusa vazamento de memória.</p>
+    </div>
+  </div>
+</header>
+
+<!-- ═══ repositório ═══ -->
+<section class="bloco" id="repositorio">
+  <div class="wrap">
+    <div class="cab">
+      <p class="eyebrow">O ponto de partida</p>
+      <h2>O repositório, etapa por etapa</h2>
+      <p>Cada grupo, de até três pessoas, recebe a pasta <code>repositorio</code>. Tudo compila desde o primeiro minuto, mas as funções do grupo só têm <code>TODO</code> e os testes falham. O trabalho é preencher essas funções, em três etapas, até <code>make testes</code> passar. O <code>dict.h</code>, o <code>Makefile</code>, a pasta <code>monocypher</code> e a pasta <code>testes</code> não mudam.</p>
+    </div>
+    <div class="tab">
+      <table>
+        <thead><tr><th>Etapa</th><th>Arquivo</th><th>Funções a implementar</th><th>Teste</th><th>Nesta página</th></tr></thead>
+        <tbody>
+          <tr><th>1</th><td><code>dict.c</code></td><td>os campos da <code>struct Dict</code> e as oito funções do <code>dict.h</code>: <code>dict_criar</code>, <code>dict_destruir</code>, <code>dict_inserir</code>, <code>dict_buscar</code>, <code>dict_remover</code>, <code>dict_tamanho</code>, <code>dict_carga</code>, <code>dict_percorrer</code></td><td><code>make etapa1</code></td><td>nenhuma: aula 13, <a href="algoritmos_hash.html">algoritmos_hash.html</a> e <a href="cenarios.html#hash">cenarios.html</a></td></tr>
+          <tr><th>2</th><td><code>arquivo.c</code></td><td><code>arquivo_carregar</code> e <code>arquivo_salvar</code></td><td rowspan="2"><code>make etapa2</code></td><td><a href="#arquivos">Arquivos</a>, <a href="#json">JSON</a></td></tr>
+          <tr><th>2</th><td><code>cofre.c</code></td><td>o <code>main</code>: argumentos, as quatro operações para entradas comuns, códigos de saída</td><td><a href="#linha">Linha de comando</a></td></tr>
+          <tr><th>3</th><td><code>segredo.c</code></td><td><code>segredo_ler_senha</code>, <code>segredo_cifrar</code> e <code>segredo_decifrar</code></td><td rowspan="2"><code>make etapa3</code></td><td><a href="#hex">Hexadecimal</a>, <a href="#senha">Senha</a>, <a href="#aleatorio">Aleatório</a>, <a href="#cripto">Monocypher</a>, <a href="#exemplos">Exemplos</a></td></tr>
+          <tr><th>3</th><td><code>cofre.c</code></td><td>no <code>main</code>: pedir a senha quando a entrada é segura e decifrar antes de ler, trocar ou remover</td><td><a href="#exemplos">Exemplo 3</a></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="duas" style="margin-top:18px">
+      <div class="reco">
+        <h3>Roteiro</h3>
+        <ul>
+          <li>Rode <code>make testes</code> antes de escrever qualquer linha: compila, e para na etapa 1 com 0 de 8 casos.</li>
+          <li>Faça as etapas em ordem. A etapa 2 grava e lê pelo <code>dict.h</code>, e a 3 usa tudo o que a 2 já faz.</li>
+          <li>Quando uma etapa passar, rode de novo com <code>SAN=1</code> (por exemplo <code>make etapa2 SAN=1</code>): o sanitizer acusa acesso inválido e vazamento que o teste comum não vê.</li>
+          <li>No fim, <code>make testes SAN=1</code> imprime <code>todas as etapas passaram</code>. Escreva o <code>RELATORIO.md</code>, rode <code>make clean</code> e envie a pasta.</li>
+        </ul>
+      </div>
+      <div class="reco">
+        <h3>Em grupo de até três</h3>
+        <ul>
+          <li>Cada pessoa conduz uma etapa: o dicionário, o arquivo e o <code>main</code>, a cifra.</li>
+          <li>A etapa 1 vem primeiro para todos, porque as outras usam o dicionário. Enquanto ela anda, quem vai conduzir as etapas 2 e 3 lê as seções desta página e roda os trechos de <code>apoio/</code>.</li>
+          <li>Quem não está conduzindo revisa o código e roda os testes com <code>SAN=1</code>.</li>
+          <li>O relatório é do grupo inteiro e diz quem conduziu cada etapa.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ visão geral ═══ -->
+<section class="bloco" id="visao">
+  <div class="wrap">
+    <div class="cab">
+      <p class="eyebrow">O programa num quadro</p>
+      <h2>Carregar, operar, gravar: uma operação por execução</h2>
+      <p>O <code>cofre</code> não fica aberto esperando comandos. Cada execução lê o <code>safe.json</code> inteiro para uma tabela hash, faz uma operação e, se mudou alguma coisa, grava o arquivo inteiro de volta. A senha só entra quando a entrada é segura, e nunca sai da memória.</p>
+    </div>
+    <div class="diagrama" role="img" aria-label="Fluxo: a linha de comando escolhe a operação; o safe.json é lido e cada entrada vai para a tabela hash; a operação busca, insere, troca ou remove na tabela, passando pela senha, Argon2id e XChaCha20 quando a entrada é segura; o arquivo é gravado num temporário e renomeado; a saída padrão recebe o valor ou a chave.">
+      <svg viewBox="0 0 1000 250" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <marker id="seta" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 z" class="dg-head"/>
+          </marker>
+        </defs>
+        <rect class="dg-box" x="10" y="20" width="200" height="72" rx="6"/>
+        <text class="dg-t" x="24" y="46">Linha de comando</text>
+        <text class="dg-s" x="24" y="68">argv: --get, --add,</text>
+        <text class="dg-s" x="24" y="84">--set, --remove</text>
+        <rect class="dg-box" x="255" y="20" width="220" height="72" rx="6"/>
+        <text class="dg-t" x="269" y="46">Carregar</text>
+        <text class="dg-s" x="269" y="68">ler_arquivo + leitor</text>
+        <text class="dg-s" x="269" y="84">safe.json → tabela</text>
+        <rect class="dg-box forte" x="520" y="20" width="200" height="72" rx="6"/>
+        <text class="dg-t" x="534" y="46">Operar no Dict</text>
+        <text class="dg-s" x="534" y="68">dict.h do grupo</text>
+        <text class="dg-s" x="534" y="84">buscar, inserir...</text>
+        <rect class="dg-box" x="765" y="20" width="225" height="72" rx="6"/>
+        <text class="dg-t" x="779" y="46">Gravar</text>
+        <text class="dg-s" x="779" y="68">percorrer + escrever</text>
+        <text class="dg-s" x="779" y="84">.tmp, depois rename</text>
+        <path class="dg-a" d="M210,56 H253" marker-end="url(#seta)"/>
+        <path class="dg-a" d="M475,56 H518" marker-end="url(#seta)"/>
+        <path class="dg-a" d="M720,56 H763" marker-end="url(#seta)"/>
+        <rect class="dg-box segredo" x="440" y="150" width="360" height="72" rx="6"/>
+        <text class="dg-t" x="454" y="176">Só se a entrada é segura</text>
+        <text class="dg-s" x="454" y="198">senha (stdin) → Argon2id → chave</text>
+        <text class="dg-s" x="454" y="214">XChaCha20-Poly1305: decifrar, cifrar</text>
+        <path class="dg-a" d="M600,92 V148" marker-end="url(#seta)"/>
+        <path class="dg-a" d="M660,148 V94" marker-end="url(#seta)"/>
+        <rect class="dg-box" x="10" y="150" width="330" height="72" rx="6"/>
+        <text class="dg-t" x="24" y="176">Saída padrão</text>
+        <text class="dg-s" x="24" y="198">só o valor (--get) ou a chave</text>
+        <text class="dg-s" x="24" y="214">"senha:" e erros vão para stderr</text>
+        <path class="dg-a" d="M877,92 V120 H175 V148" marker-end="url(#seta)"/>
+      </svg>
+    </div>
+    <div class="tab" style="margin-top:18px">
+      <table>
+        <thead><tr><th>Peça</th><th>Quem escreve</th><th>Onde estudar</th></tr></thead>
+        <tbody>
+          <tr><th><code>dict.h</code></th><td>Vem pronto: é o contrato, não muda</td><td>os comentários do próprio arquivo</td></tr>
+          <tr><th><code>dict.c</code></th><td>O grupo (etapa 1)</td><td>Aula 13, <a href="algoritmos_hash.html">algoritmos_hash.html</a> e o simulador de <a href="cenarios.html#hash">cenarios.html</a></td></tr>
+          <tr><th><code>arquivo.c</code></th><td>O grupo (etapa 2), com as peças desta página</td><td><a href="#arquivos">Arquivos</a>, <a href="#json">JSON</a></td></tr>
+          <tr><th><code>segredo.c</code></th><td>O grupo (etapa 3); o Monocypher cifra, o grupo chama</td><td><a href="#hex">Hexadecimal</a>, <a href="#senha">Senha</a>, <a href="#aleatorio">Aleatório</a>, <a href="#cripto">Monocypher</a></td></tr>
+          <tr><th><code>cofre.c</code></th><td>O grupo (etapas 2 e 3): o <code>main</code></td><td><a href="#linha">Linha de comando</a> e o enunciado</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ linha de comando ═══ -->
+<section class="bloco" id="linha">
+  <div class="wrap">
+    <div class="cab">
+      <p class="eyebrow">argc e argv</p>
+      <h2>A shell já separa os argumentos</h2>
+      <p>O <code>main</code> recebe a linha de comando pronta: <code>argc</code> diz quantos pedaços há e <code>argv[i]</code> é cada pedaço, já sem as aspas. As aspas servem à shell, para que <code>"valor livre"</code> chegue como um argumento só.</p>
+      <p class="norepo"><b>No repositório:</b> o <code>main</code> de <code>cofre.c</code>, que já traz o <code>enum</code> com os códigos de saída e os passos em comentário (etapa 2).</p>
+    </div>
+    <div class="duas">
+      <div class="tab">
+        <table>
+          <thead><tr><th>i</th><th><code>./cofre --add --safe "chave1" "meu valor"</code></th></tr></thead>
+          <tbody>
+            <tr><th>0</th><td><code>./cofre</code> (o nome do programa)</td></tr>
+            <tr><th>1</th><td><code>--add</code></td></tr>
+            <tr><th>2</th><td><code>--safe</code></td></tr>
+            <tr><th>3</th><td><code>chave1</code></td></tr>
+            <tr><th>4</th><td><code>meu valor</code> (um argumento, com o espaço)</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="texto" style="margin:0">
+        <p>Aqui <code>argc</code> vale 5. Compare com <code>strcmp(argv[1], "--add") == 0</code>, nunca com <code>==</code>, que compara endereços. Confira o número de argumentos antes de ler <code>argv[3]</code>: ler além de <code>argc</code> é acesso inválido.</p>
+        <p>Duas saídas, dois papéis. <code>stdout</code> (<code>printf</code>, <code>puts</code>) leva só a resposta: o valor ou a chave. <code>stderr</code> (<code>fprintf(stderr, ...)</code>) leva o <code>senha: </code> e as mensagens de erro. É assim que os testes das etapas 2 e 3 comparam a resposta sem ver o resto.</p>
+        <p>O código de saída é o <code>return</code> do <code>main</code> (ou o <code>exit</code>), e no terminal aparece com <code>echo $?</code>.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ arquivos ═══ -->
+<section class="bloco" id="arquivos">
+  <div class="wrap">
+    <div class="cab">
+      <p class="eyebrow">stdio.h</p>
+      <h2>Arquivos em C: abrir, ler tudo, gravar sem estragar</h2>
+      <p>Um arquivo é aberto com <code>fopen</code>, que devolve um <code>FILE *</code> ou <code>NULL</code>, e fechado com <code>fclose</code>. O modo diz o que se quer fazer com ele <a class="cite" href="#r1">[1]</a><a class="cite" href="#r2">[2]</a>.</p>
+      <p class="norepo"><b>No repositório:</b> <code>arquivo_carregar</code> e <code>arquivo_salvar</code>, em <code>arquivo.c</code> (etapa 2). Os trechos abaixo estão em <code>apoio/arquivo.c</code>.</p>
+    </div>
+    <div class="tab">
+      <table>
+        <thead><tr><th>Modo</th><th>Faz</th><th>Se o arquivo não existe</th><th>Se existe</th></tr></thead>
+        <tbody>
+          <tr><th><code>"rb"</code></th><td>só leitura</td><td><code>fopen</code> devolve <code>NULL</code>, <code>errno == ENOENT</code></td><td>lê do começo</td></tr>
+          <tr><th><code>"wb"</code></th><td>só escrita</td><td>cria</td><td><b>apaga o conteúdo</b> na hora de abrir</td></tr>
+          <tr><th><code>"ab"</code></th><td>escrita no fim</td><td>cria</td><td>acrescenta depois do que já há</td></tr>
+          <tr><th><code>"r+b"</code></th><td>leitura e escrita</td><td><code>NULL</code></td><td>mantém o conteúdo</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="nota">No Linux o <code>b</code> é aceito e não muda nada: texto e binário são a mesma coisa para o <code>fopen</code>. Ele fica nos exemplos só para deixar claro que o arquivo é lido byte a byte.</p>
+
+    <div class="duas lado" style="margin-top:22px">
+      <div class="pilha">
+        <figure class="cod"><figcaption>arquivo.c, trecho ler</figcaption><pre class="code" tabindex="0"><span class="c">/* Devolve o conteúdo inteiro, terminado em &#x27;\0&#x27;, ou NULL.
+   Se o arquivo não existe, *nao_existe vira 1. */</span>
+<span class="k">char</span> *ler_arquivo(<span class="k">const</span> <span class="k">char</span> *nome, <span class="k">int</span> *nao_existe) {
+    *nao_existe = 0;
+    <span class="k">FILE</span> *f = fopen(nome, <span class="s">&quot;rb&quot;</span>);
+    <span class="k">if</span> (f == <span class="k">NULL</span>) {
+        <span class="k">if</span> (errno == ENOENT) *nao_existe = 1;
+        <span class="k">return</span> <span class="k">NULL</span>;
+    }
+    <span class="k">char</span> *buf = <span class="k">NULL</span>;
+    <span class="k">long</span> n;
+    <span class="k">if</span> (fseek(f, 0, SEEK_END) == 0 &amp;&amp; (n = ftell(f)) &gt;= 0) {
+        rewind(f);
+        buf = malloc((<span class="k">size_t</span>)n + 1);
+        <span class="k">size_t</span> lidos = buf ? fread(buf, 1, (<span class="k">size_t</span>)n, f) : 0;
+        <span class="k">if</span> (buf != <span class="k">NULL</span> &amp;&amp; lidos == (<span class="k">size_t</span>)n) {
+            buf[n] = <span class="s">&#x27;\0&#x27;</span>;
+        } <span class="k">else</span> {
+            free(buf);
+            buf = <span class="k">NULL</span>;
+        }
+    }
+    fclose(f);
+    <span class="k">return</span> buf;
+}</pre></figure>
+      </div>
+      <div class="texto" style="margin:0">
+        <h3 style="color:var(--ink)">Ler o arquivo inteiro de uma vez</h3>
+        <p>O <code>safe.json</code> é pequeno, então vale ler tudo para a memória e trabalhar sobre uma string. <code>fseek(f, 0, SEEK_END)</code> vai para o fim, <code>ftell</code> diz em que byte parou (o tamanho), <code>rewind</code> volta ao começo e um único <code>fread</code> traz tudo. O <code>+ 1</code> do <code>malloc</code> é o <code>'\0'</code> que transforma o buffer numa string.</p>
+        <p>Arquivo que não existe não é erro no cofre: é o cofre vazio. Por isso a função diferencia o <code>ENOENT</code> (não existe) de qualquer outra falha (sem permissão, disco com problema), que deve parar o programa.</p>
+      </div>
+    </div>
+
+    <div class="duas lado" style="margin-top:22px">
+      <div class="pilha">
+        <figure class="cod"><figcaption>arquivo.c, trecho gravar</figcaption><pre class="code" tabindex="0"><span class="c">/* Grava em &quot;nome.tmp&quot; e só então troca pelo original. */</span>
+<span class="k">int</span> gravar_seguro(<span class="k">const</span> <span class="k">char</span> *nome,
+                  <span class="k">void</span> (*escrever)(<span class="k">FILE</span> *, <span class="k">void</span> *), <span class="k">void</span> *ctx) {
+    <span class="k">char</span> tmp[256];
+    snprintf(tmp, <span class="k">sizeof</span> tmp, <span class="s">&quot;%s.tmp&quot;</span>, nome);
+    <span class="k">FILE</span> *f = fopen(tmp, <span class="s">&quot;wb&quot;</span>);
+    <span class="k">if</span> (f == <span class="k">NULL</span>) { perror(tmp); <span class="k">return</span> -1; }
+    escrever(f, ctx);               <span class="c">/* fprintf, fputs, fputc... */</span>
+    <span class="k">int</span> erro = ferror(f);
+    <span class="k">if</span> (fclose(f) != 0 || erro) { remove(tmp); <span class="k">return</span> -1; }
+    <span class="c">/* no Linux, rename troca o arquivo de uma vez, por cima */</span>
+    <span class="k">if</span> (rename(tmp, nome) != 0) { perror(<span class="s">&quot;rename&quot;</span>); <span class="k">return</span> -1; }
+    <span class="k">return</span> 0;
+}</pre></figure>
+      </div>
+      <div class="texto" style="margin:0">
+        <h3 style="color:var(--ink)">Gravar sem perder o cofre</h3>
+        <p>Abrir o <code>safe.json</code> com <code>"wb"</code> apaga o conteúdo antes de escrever a primeira linha. Se o programa cair no meio (falta de memória, Ctrl+C, erro de disco), sobra um arquivo pela metade e o cofre se perde.</p>
+        <p>A saída é escrever tudo num <code>safe.json.tmp</code>, conferir que deu certo (<code>ferror</code> e o retorno de <code>fclose</code>, que é quando os dados realmente saem do buffer) e só então trocar um pelo outro com <code>rename</code>. No Linux o <code>rename</code> substitui o destino de uma vez só: quem abrir o arquivo vê o antigo ou o novo, nunca uma mistura <a class="cite" href="#r3">[3]</a>. O temporário precisa estar na mesma pasta do original, senão o <code>rename</code> falha.</p>
+        <p>O parâmetro <code>escrever</code> é uma função do grupo que recebe o <code>FILE *</code> já aberto: é nela que entram o <code>dict_percorrer</code> e as chamadas de <code>fprintf</code>.</p>
+      </div>
+    </div>
+    <div class="trap" style="margin-top:18px"><span class="ic">!</span><div><b>Não esqueça o <code>fclose</code>.</b> Sem ele, parte do que foi escrito pode nunca chegar ao disco, e o sanitizer acusa o <code>FILE</code> perdido como vazamento.</div></div>
+  </div>
+</section>
+
+<!-- ═══ JSON ═══ -->
+<section class="bloco" id="json">
+  <div class="wrap">
+    <div class="cab">
+      <p class="eyebrow">Formato fixo, leitor próprio</p>
+      <h2>JSON à mão: escrever é fácil, ler pede cuidado</h2>
+      <p>O trabalho não usa biblioteca de JSON. O formato do <code>safe.json</code> é pequeno e fixo, então um leitor de poucas funções dá conta. A gramática abaixo é tudo o que ele precisa aceitar, com espaços e quebras de linha livres entre os elementos <a class="cite" href="#r4">[4]</a>.</p>
+      <p class="norepo"><b>No repositório:</b> o leitor e o escritor ficam em <code>arquivo.c</code> (etapa 2), chamados por <code>arquivo_carregar</code> e <code>arquivo_salvar</code>. As peças estão em <code>apoio/leitor.c</code> e <code>apoio/arquivo.c</code>.</p>
+    </div>
+    <div class="duas">
+      <pre class="code" tabindex="0" aria-label="Gramática do safe.json"><span class="c">cofre   = "{" [ par { "," par } ] "}"</span>
+<span class="c">par     = string ":" entrada</span>
+<span class="c">entrada = "{" campo { "," campo } "}"</span>
+<span class="c">campo   = "safe"  ":" ( true | false )</span>
+<span class="c">        | "valor" ":" string</span>
+<span class="c">        | "sal"   ":" string       (só se safe)</span>
+<span class="c">        | "nonce" ":" string       (só se safe)</span>
+<span class="c">string  = aspas, caracteres com \" e \\, aspas</span></pre>
+      <div class="texto" style="margin:0">
+        <p><b>Escrever.</b> Um <code>fprintf</code> por pedaço resolve, com um único cuidado: aspas e barras dentro do texto precisam de uma barra antes. Sem isso, o valor <code>disse "oi"</code> fecha a string no meio e o arquivo deixa de ser JSON.</p>
+        <p><b>Ler.</b> Nada de <code>fscanf("%s")</code>: ele para no primeiro espaço e não entende escape. O jeito simples é ler o arquivo inteiro para uma string e andar por ela com um ponteiro, consumindo um pedaço de cada vez.</p>
+      </div>
+    </div>
+
+    <div class="duas codigos" style="margin-top:22px">
+      <div class="pilha">
+        <figure class="cod"><figcaption>arquivo.c, trecho escape</figcaption><pre class="code" tabindex="0"><span class="c">/* Escreve s entre aspas, escapando aspas e barra invertida. */</span>
+<span class="k">void</span> escrever_string(<span class="k">FILE</span> *f, <span class="k">const</span> <span class="k">char</span> *s) {
+    fputc(<span class="s">&#x27;&quot;&#x27;</span>, f);
+    <span class="k">for</span> (; *s != <span class="s">&#x27;\0&#x27;</span>; s++) {
+        <span class="k">if</span> (*s == <span class="s">&#x27;&quot;&#x27;</span> || *s == <span class="s">&#x27;\\&#x27;</span>) fputc(<span class="s">&#x27;\\&#x27;</span>, f);
+        fputc(*s, f);
+    }
+    fputc(<span class="s">&#x27;&quot;&#x27;</span>, f);
+}</pre></figure>
+        <figure class="cod"><figcaption>leitor.c, trecho leitor</figcaption><pre class="code" tabindex="0"><span class="c">/* O leitor anda por uma string; p aponta o próximo caractere. */</span>
+<span class="k">typedef</span> <span class="k">struct</span> { <span class="k">const</span> <span class="k">char</span> *p; } Leitor;
+
+<span class="k">static</span> <span class="k">void</span> pular_espacos(Leitor *l) {
+    <span class="k">while</span> (*l-&gt;p == <span class="s">&#x27; &#x27;</span> || *l-&gt;p == <span class="s">&#x27;\n&#x27;</span> || *l-&gt;p == <span class="s">&#x27;\r&#x27;</span>
+           || *l-&gt;p == <span class="s">&#x27;\t&#x27;</span>)
+        l-&gt;p++;
+}
+
+<span class="c">/* Consome o caractere c (depois de espaços); 1 se achou. */</span>
+<span class="k">static</span> <span class="k">int</span> esperar(Leitor *l, <span class="k">char</span> c) {
+    pular_espacos(l);
+    <span class="k">if</span> (*l-&gt;p != c) <span class="k">return</span> 0;
+    l-&gt;p++;
+    <span class="k">return</span> 1;
+}</pre></figure>
+      </div>
+      <div class="pilha">
+        <figure class="cod"><figcaption>leitor.c, trecho ler_string</figcaption><pre class="code" tabindex="0"><span class="c">/* Lê &quot;texto&quot; com \&quot; e \\; devolve uma cópia em malloc ou NULL. */</span>
+<span class="k">static</span> <span class="k">char</span> *ler_string(Leitor *l) {
+    <span class="k">if</span> (!esperar(l, <span class="s">&#x27;&quot;&#x27;</span>)) <span class="k">return</span> <span class="k">NULL</span>;
+    <span class="k">size_t</span> cap = 16, n = 0;
+    <span class="k">char</span> *s = malloc(cap);
+    <span class="k">while</span> (s != <span class="k">NULL</span>) {
+        <span class="k">char</span> c = *l-&gt;p;
+        <span class="k">if</span> (c == <span class="s">&#x27;\0&#x27;</span>) <span class="k">break</span>;            <span class="c">/* acabou sem fechar */</span>
+        l-&gt;p++;
+        <span class="k">if</span> (c == <span class="s">&#x27;&quot;&#x27;</span>) {                  <span class="c">/* a aspa final */</span>
+            s[n] = <span class="s">&#x27;\0&#x27;</span>;
+            <span class="k">return</span> s;
+        }
+        <span class="k">if</span> (c == <span class="s">&#x27;\\&#x27;</span>) {
+            c = *l-&gt;p;
+            <span class="k">if</span> (c != <span class="s">&#x27;&quot;&#x27;</span> &amp;&amp; c != <span class="s">&#x27;\\&#x27;</span>) <span class="k">break</span>;  <span class="c">/* inválido */</span>
+            l-&gt;p++;
+        }
+        <span class="k">if</span> (n + 1 == cap) {              <span class="c">/* falta espaço */</span>
+            <span class="k">char</span> *maior = realloc(s, cap *= 2);
+            <span class="k">if</span> (maior == <span class="k">NULL</span>) <span class="k">break</span>;
+            s = maior;
+        }
+        s[n++] = c;
+    }
+    free(s);
+    <span class="k">return</span> <span class="k">NULL</span>;
+}</pre></figure>
+      </div>
+    </div>
+
+    <div class="reco" style="margin-top:18px">
+      <h3>O que falta montar com essas peças</h3>
+      <ul>
+        <li><code>ler_bool</code>: depois de <code>pular_espacos</code>, compare o começo com <code>true</code> ou <code>false</code> (<code>strncmp</code>) e avance 4 ou 5 caracteres.</li>
+        <li><code>ler_entrada</code>: <code>esperar(l, '{')</code>, depois um laço de <code>ler_string</code> (o nome do campo), <code>esperar(l, ':')</code> e o valor certo para aquele campo, até não haver mais <code>','</code>; feche com <code>esperar(l, '}')</code>. Os campos podem vir em qualquer ordem.</li>
+        <li>O laço do objeto externo é o mesmo, com a chave do cofre no lugar do nome do campo e <code>ler_entrada</code> no lugar do valor. Cada par lido vai para o <code>dict_inserir</code>.</li>
+        <li>No fim, depois do último <code>'}'</code>, só pode haver espaço. Qualquer falha no caminho (campo desconhecido, <code>safe</code> ausente, entrada segura sem <code>sal</code>) é arquivo inválido: libere o que já leu e saia com o código 4.</li>
+      </ul>
+    </div>
+    <p class="nota">Para conferir o leitor, rode o teste do arquivo: <code>gcc -Wall -Wextra -std=c11 -DTESTE leitor.c &amp;&amp; ./a.out</code> imprime <code>[conta do banco] -&gt; [disse "oi" \o/]</code> e mostra que string sem fim e escape inválido devolvem <code>NULL</code>.</p>
+  </div>
+</section>
+
+<!-- ═══ hex ═══ -->
+<section class="bloco" id="hex">
+  <div class="wrap">
+    <div class="cab">
+      <p class="eyebrow">Bytes dentro de texto</p>
+      <h2>Hexadecimal: dois dígitos por byte</h2>
+      <p>O sal, o nonce e o texto cifrado são bytes quaisquer, de 0 a 255, e podem conter o <code>'\0'</code>, aspas e caracteres que nem aparecem na tela. Uma string JSON não guarda isso. A solução é escrever cada byte como dois dígitos hexadecimais: <code>0x9f</code> vira <code>"9f"</code>.</p>
+      <p class="norepo"><b>No repositório:</b> dentro de <code>segredo_cifrar</code> e <code>segredo_decifrar</code>, em <code>segredo.c</code> (etapa 3). O código está em <code>apoio/hex.c</code>.</p>
+    </div>
+    <div class="duas lado">
+      <figure class="cod"><figcaption>hex.c, trecho hex</figcaption><pre class="code" tabindex="0"><span class="c">/* saida precisa de 2n + 1 posições. */</span>
+<span class="k">void</span> para_hex(<span class="k">const</span> <span class="k">uint8_t</span> *b, <span class="k">size_t</span> n, <span class="k">char</span> *saida) {
+    <span class="k">const</span> <span class="k">char</span> dig[] = <span class="s">&quot;0123456789abcdef&quot;</span>;
+    <span class="k">for</span> (<span class="k">size_t</span> i = 0; i &lt; n; i++) {
+        saida[2 * i]     = dig[b[i] &gt;&gt; 4];
+        saida[2 * i + 1] = dig[b[i] &amp; 0x0f];
+    }
+    saida[2 * n] = <span class="s">&#x27;\0&#x27;</span>;
+}
+
+<span class="k">static</span> <span class="k">int</span> valor_hex(<span class="k">char</span> c) {
+    <span class="k">if</span> (c &gt;= <span class="s">&#x27;0&#x27;</span> &amp;&amp; c &lt;= <span class="s">&#x27;9&#x27;</span>) <span class="k">return</span> c - <span class="s">&#x27;0&#x27;</span>;
+    <span class="k">if</span> (c &gt;= <span class="s">&#x27;a&#x27;</span> &amp;&amp; c &lt;= <span class="s">&#x27;f&#x27;</span>) <span class="k">return</span> c - <span class="s">&#x27;a&#x27;</span> + 10;
+    <span class="k">return</span> -1;                       <span class="c">/* maiúscula também é erro */</span>
+}
+
+<span class="c">/* Lê exatamente n bytes de s (2n dígitos); 0 ok, -1 erro. */</span>
+<span class="k">int</span> de_hex(<span class="k">const</span> <span class="k">char</span> *s, <span class="k">uint8_t</span> *b, <span class="k">size_t</span> n) {
+    <span class="k">for</span> (<span class="k">size_t</span> i = 0; i &lt; n; i++) {
+        <span class="k">int</span> alto = valor_hex(s[2 * i]);
+        <span class="k">int</span> baixo = alto &lt; 0 ? -1 : valor_hex(s[2 * i + 1]);
+        <span class="k">if</span> (baixo &lt; 0) <span class="k">return</span> -1;
+        b[i] = (<span class="k">uint8_t</span>)(alto &lt;&lt; 4 | baixo);
+    }
+    <span class="k">return</span> s[2 * n] == <span class="s">&#x27;\0&#x27;</span> ? 0 : -1;
+}</pre></figure>
+      <div class="pilha">
+        <div class="tab">
+          <table>
+            <thead><tr><th>Campo</th><th>Bytes</th><th>Dígitos no JSON</th></tr></thead>
+            <tbody>
+              <tr><th><code>sal</code></th><td>16</td><td>32</td></tr>
+              <tr><th><code>nonce</code></th><td>24</td><td>48</td></tr>
+              <tr><th><code>valor</code> cifrado</th><td>n do texto + 16 da tag</td><td>2n + 32</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="nota" style="margin:0">O <code>de_hex</code> recusa dígito maiúsculo, tamanho errado e qualquer caractere fora de <code>0-9a-f</code>: hexadecimal estragado no arquivo é arquivo adulterado. Guarde o texto cifrado e a tag juntos no mesmo <code>valor</code>, com a tag nos últimos 16 bytes.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ senha ═══ -->
+<section class="bloco" id="senha">
+  <div class="wrap">
+    <div class="cab">
+      <p class="eyebrow">termios</p>
+      <h2>Pedir a senha sem mostrar na tela</h2>
+      <p>O terminal repete na tela tudo o que se digita (o eco). Para a senha, o programa desliga o eco, lê a linha e liga de novo. Quando a entrada não é o terminal (um <code>printf 'abc\n' | ./cofre ...</code>, como nos testes da etapa 3), não há eco para desligar, e a função só lê <a class="cite" href="#r5">[5]</a>.</p>
+      <p class="norepo"><b>No repositório:</b> <code>segredo_ler_senha</code>, em <code>segredo.c</code> (etapa 3), chamada pelo <code>main</code> quando a entrada é segura. O código está em <code>apoio/senha.c</code>.</p>
+    </div>
+    <div class="duas lado">
+      <figure class="cod"><figcaption>senha.c, trecho senha</figcaption><pre class="code" tabindex="0"><span class="k">#define _DEFAULT_SOURCE   /* termios e isatty com -std=c11 */</span>
+<span class="k">#include &lt;stdio.h&gt;</span>
+<span class="k">#include &lt;string.h&gt;</span>
+<span class="k">#include &lt;termios.h&gt;</span>
+<span class="k">#include &lt;unistd.h&gt;</span>
+
+<span class="c">/* Mostra &quot;senha: &quot; em stderr e lê uma linha inteira de stdin.
+   Sem eco só quando stdin é o terminal; num pipe, lê direto. */</span>
+<span class="k">int</span> ler_senha(<span class="k">char</span> *senha, <span class="k">size_t</span> tam) {
+    fputs(<span class="s">&quot;senha: &quot;</span>, stderr);
+    fflush(stderr);
+    <span class="k">struct</span> termios antes, sem_eco;
+    <span class="k">int</span> tty = isatty(STDIN_FILENO)
+              &amp;&amp; tcgetattr(STDIN_FILENO, &amp;antes) == 0;
+    <span class="k">if</span> (tty) {
+        sem_eco = antes;
+        sem_eco.c_lflag &amp;= ~(tcflag_t)ECHO;   <span class="c">/* desliga o eco */</span>
+        tcsetattr(STDIN_FILENO, TCSAFLUSH, &amp;sem_eco);
+    }
+    <span class="k">char</span> *ok = fgets(senha, (<span class="k">int</span>)tam, stdin);
+    <span class="k">if</span> (tty) {
+        tcsetattr(STDIN_FILENO, TCSAFLUSH, &amp;antes);  <span class="c">/* religa */</span>
+        fputc(<span class="s">&#x27;\n&#x27;</span>, stderr);    <span class="c">/* o Enter não apareceu na tela */</span>
+    }
+    <span class="k">if</span> (ok == <span class="k">NULL</span>) <span class="k">return</span> -1;
+    senha[strcspn(senha, <span class="s">&quot;\n&quot;</span>)] = <span class="s">&#x27;\0&#x27;</span>;
+    <span class="k">return</span> 0;
+}</pre></figure>
+      <div class="texto" style="margin:0">
+        <p><code>isatty(STDIN_FILENO)</code> diz se a entrada padrão é um terminal. Se for, <code>tcgetattr</code> guarda a configuração atual, a cópia perde o bit <code>ECHO</code> e <code>tcsetattr</code> aplica; depois da leitura, a configuração antiga volta. Se o programa morrer no meio, o terminal fica sem eco: o comando <code>reset</code> conserta.</p>
+        <p><code>fgets</code> lê a linha inteira, com espaços, até o tamanho do buffer; <code>strcspn(senha, "\n")</code> acha o fim da linha e o troca por <code>'\0'</code>. Com <code>scanf("%s")</code> a senha <code>minha senha forte</code> viraria <code>minha</code>, e qualquer senha que começasse com <code>minha </code> abriria a entrada. O teste da etapa 3 tem um caso para isso.</p>
+        <p>O <code>senha: </code> vai para <code>stderr</code>, e o <code>fflush</code> garante que ele aparece antes de o programa parar esperando a digitação.</p>
+        <div class="trap"><span class="ic">!</span><div><b>A senha nunca vai para o arquivo nem para a tela.</b> Nem um hash dela: o cofre descobre se a senha está certa tentando decifrar. Depois de usar, apague o buffer com <code>crypto_wipe(senha, sizeof senha)</code>.</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ aleatório ═══ -->
+<section class="bloco" id="aleatorio">
+  <div class="wrap">
+    <div class="cab">
+      <p class="eyebrow">Bytes imprevisíveis</p>
+      <h2>Sal e nonce vêm do sistema operacional, não do <code>rand()</code></h2>
+      <p>O Monocypher não sorteia nada: quem chama entrega o sal e o nonce. Eles precisam ser imprevisíveis, e o <code>rand()</code> não é: com <code>srand(time(NULL))</code>, quem souber a hora em que o arquivo foi gravado refaz a sequência inteira. No Linux, a fonte segura é o kernel, pela chamada <code>getrandom</code> <a class="cite" href="#r6">[6]</a>.</p>
+      <p class="norepo"><b>No repositório:</b> o sorteio do sal e do nonce dentro de <code>segredo_cifrar</code> (etapa 3). O código está em <code>apoio/aleatorio.c</code>.</p>
+    </div>
+    <div class="duas lado">
+      <figure class="cod"><figcaption>aleatorio.c, trecho aleatorio</figcaption><pre class="code" tabindex="0"><span class="k">#define _DEFAULT_SOURCE        /* expõe getrandom com -std=c11 */</span>
+<span class="k">#include &lt;stddef.h&gt;</span>
+<span class="k">#include &lt;stdint.h&gt;</span>
+<span class="k">#include &lt;sys/random.h&gt;        /* getrandom, glibc 2.25 em diante */</span>
+<span class="k">#include &lt;sys/types.h&gt;</span>
+
+<span class="c">/* Enche buf com n bytes imprevisíveis do kernel; 0 ok, -1 erro.
+   Nunca use rand(): ele é previsível e não serve para cripto. */</span>
+<span class="k">int</span> bytes_aleatorios(<span class="k">uint8_t</span> *buf, <span class="k">size_t</span> n) {
+    <span class="k">size_t</span> lidos = 0;
+    <span class="k">while</span> (lidos &lt; n) {        <span class="c">/* getrandom pode entregar menos */</span>
+        <span class="k">ssize_t</span> r = getrandom(buf + lidos, n - lidos, 0);
+        <span class="k">if</span> (r &lt; 0) <span class="k">return</span> -1;
+        lidos += (<span class="k">size_t</span>)r;
+    }
+    <span class="k">return</span> 0;
+}</pre></figure>
+      <div class="texto" style="margin:0">
+        <p><code>getrandom(buf, n, 0)</code> enche o buffer com bytes do gerador do kernel, o mesmo que alimenta o <code>/dev/urandom</code>. Ele existe desde a glibc 2.25 (2017), em <code>&lt;sys/random.h&gt;</code>, e não precisa de nenhuma opção a mais no <code>gcc</code>.</p>
+        <p>Ele pode entregar menos bytes do que o pedido (raro, mas possível em pedidos grandes ou se um sinal interromper a chamada), por isso o laço. Se devolver -1, não há como cifrar com segurança: o cofre deve parar com erro, e nunca seguir com um sal zerado.</p>
+        <p>O <code>#define _DEFAULT_SOURCE</code> antes dos <code>#include</code> é o que faz o <code>getrandom</code> aparecer quando se compila com <code>-std=c11</code>.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ cripto ═══ -->
+<section class="bloco" id="cripto">
+  <div class="wrap">
+    <div class="cab">
+      <p class="eyebrow">Monocypher 4.0.2</p>
+      <h2>Cifrar uma entrada: Argon2id e XChaCha20-Poly1305</h2>
+      <p>O Monocypher é uma biblioteca de criptografia em dois arquivos, <code>monocypher.c</code> e <code>monocypher.h</code>, que já estão na pasta <code>monocypher</code> do trabalho: basta compilar junto, sem instalar nada <a class="cite" href="#r7">[7]</a>. Duas funções dele fazem o trabalho inteiro, e a terceira apaga os segredos.</p>
+      <p class="norepo"><b>No repositório:</b> <code>segredo_cifrar</code> e <code>segredo_decifrar</code>, em <code>segredo.c</code> (etapa 3). A pasta <code>monocypher</code> já está no repositório, e o <code>Makefile</code> já a compila junto.</p>
+    </div>
+
+    <div class="diagrama" role="img" aria-label="Entrada segura: a senha digitada e um sal de 16 bytes sorteado entram no Argon2id, que produz uma chave de 32 bytes só na memória. A chave, um nonce de 24 bytes sorteado, o valor em claro e o nome da chave como dado associado entram no XChaCha20-Poly1305, que produz o texto cifrado e uma tag de 16 bytes. Sal, nonce e cifrado mais tag vão em hexadecimal para o safe.json.">
+      <svg viewBox="0 0 1000 300" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <marker id="seta2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 z" class="dg-head"/>
+          </marker>
+        </defs>
+        <rect class="dg-box segredo" x="10" y="14" width="190" height="56" rx="6"/>
+        <text class="dg-t" x="24" y="38">Senha</text>
+        <text class="dg-s" x="24" y="58">digitada, nunca salva</text>
+        <rect class="dg-box" x="10" y="84" width="190" height="56" rx="6"/>
+        <text class="dg-t" x="24" y="108">Sal, 16 bytes</text>
+        <text class="dg-s" x="24" y="128">sorteado, vai no JSON</text>
+        <rect class="dg-box forte" x="250" y="44" width="210" height="66" rx="6"/>
+        <text class="dg-t" x="264" y="70">Argon2id</text>
+        <text class="dg-s" x="264" y="92">19 MiB, 2 passadas</text>
+        <rect class="dg-box segredo" x="510" y="44" width="190" height="66" rx="6"/>
+        <text class="dg-t" x="524" y="70">Chave, 32 bytes</text>
+        <text class="dg-s" x="524" y="92">só na memória</text>
+        <path class="dg-a" d="M200,42 H225 V66 H248" marker-end="url(#seta2)"/>
+        <path class="dg-a" d="M200,112 H225 V88 H248" marker-end="url(#seta2)"/>
+        <path class="dg-a" d="M460,77 H508" marker-end="url(#seta2)"/>
+
+        <rect class="dg-box" x="10" y="166" width="190" height="56" rx="6"/>
+        <text class="dg-t" x="24" y="190">Nonce, 24 bytes</text>
+        <text class="dg-s" x="24" y="210">sorteado, vai no JSON</text>
+        <rect class="dg-box" x="10" y="232" width="190" height="56" rx="6"/>
+        <text class="dg-t" x="24" y="256">Valor em claro</text>
+        <text class="dg-s" x="24" y="276">o que o usuário digitou</text>
+        <rect class="dg-box" x="250" y="232" width="210" height="56" rx="6"/>
+        <text class="dg-t" x="264" y="256">Dado associado</text>
+        <text class="dg-s" x="264" y="276">o nome da chave</text>
+        <rect class="dg-box forte" x="510" y="166" width="190" height="122" rx="6"/>
+        <text class="dg-t" x="524" y="192">XChaCha20-</text>
+        <text class="dg-t" x="524" y="212">Poly1305</text>
+        <text class="dg-s" x="524" y="236">crypto_aead_lock</text>
+        <text class="dg-s" x="524" y="254">cifra e autentica</text>
+        <path class="dg-a" d="M605,110 V164" marker-end="url(#seta2)"/>
+        <path class="dg-a" d="M200,194 H508" marker-end="url(#seta2)"/>
+        <path class="dg-a" d="M200,260 H230 V214 H508" marker-end="url(#seta2)"/>
+        <path class="dg-a" d="M460,260 H508" marker-end="url(#seta2)"/>
+
+        <rect class="dg-box" x="760" y="166" width="230" height="122" rx="6"/>
+        <text class="dg-t" x="774" y="192">safe.json</text>
+        <text class="dg-s" x="774" y="216">"sal": 32 hex</text>
+        <text class="dg-s" x="774" y="236">"nonce": 48 hex</text>
+        <text class="dg-s" x="774" y="256">"valor": cifrado + tag</text>
+        <text class="dg-l" x="774" y="276">tag de 16 bytes no fim</text>
+        <path class="dg-a" d="M700,227 H758" marker-end="url(#seta2)"/>
+      </svg>
+    </div>
+
+    <div class="tab" style="margin-top:18px">
+      <table>
+        <thead><tr><th>Termo</th><th>O que é</th><th>No cofre</th></tr></thead>
+        <tbody>
+          <tr><th>KDF</th><td>Função de derivação de chave: transforma uma senha (curta, previsível) numa chave de tamanho fixo. A do Argon2id é lenta e gasta memória de propósito, para que testar milhões de senhas num arquivo roubado fique caro <a class="cite" href="#r8">[8]</a><a class="cite" href="#r9">[9]</a>.</td><td>Argon2id, 19456 blocos de 1 KiB, 2 passadas, 1 faixa: o mínimo recomendado pela OWASP <a class="cite" href="#r10">[10]</a>. Cerca de 0,15 s por operação segura.</td></tr>
+          <tr><th>Sal</th><td>Bytes aleatórios misturados à senha na KDF. Duas entradas com a mesma senha ficam com chaves diferentes, e tabelas de senhas pré-calculadas deixam de servir.</td><td>16 bytes novos a cada cifragem, gravados em claro.</td></tr>
+          <tr><th>AEAD</th><td>Cifra autenticada com dado associado: cifra o texto e calcula uma tag sobre o cifrado e sobre um dado extra que não é cifrado. Se um bit de qualquer um mudar, a decifragem recusa <a class="cite" href="#r11">[11]</a>.</td><td>XChaCha20-Poly1305 <a class="cite" href="#r12">[12]</a><a class="cite" href="#r13">[13]</a>.</td></tr>
+          <tr><th>Nonce</th><td>Número usado uma vez só com a mesma chave. Repetir o nonce com a mesma chave revela a relação entre os dois textos. O nonce de 24 bytes do XChaCha20 é grande o bastante para ser sorteado sem medo de repetir.</td><td>24 bytes novos a cada cifragem, inclusive no <code>--set</code>.</td></tr>
+          <tr><th>Tag</th><td>Os 16 bytes que provam que o cifrado e o dado associado não mudaram e que a chave é a certa.</td><td>No fim do <code>valor</code>. Tag que não confere = código 3.</td></tr>
+          <tr><th>Dado associado</th><td>Informação autenticada mas não cifrada.</td><td>O nome da chave: trocar o nome de uma entrada no arquivo faz a tag deixar de conferir.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="duas lado" style="margin-top:22px">
+      <div class="pilha">
+        <figure class="cod"><figcaption>cripto.c, trecho derivar</figcaption><pre class="code" tabindex="0"><span class="c">/* Senha + sal de 16 bytes -&gt; chave de 32 bytes (Argon2id). */</span>
+<span class="k">int</span> derivar_chave(<span class="k">const</span> <span class="k">char</span> *senha, <span class="k">const</span> <span class="k">uint8_t</span> sal[16],
+                  <span class="k">uint8_t</span> chave[32]) {
+    crypto_argon2_config cfg = {
+        .algorithm = CRYPTO_ARGON2_ID,
+        .nb_blocks = 19456,      <span class="c">/* 19 MiB, em blocos de 1 KiB */</span>
+        .nb_passes = 2,
+        .nb_lanes  = 1,
+    };
+    crypto_argon2_inputs ent = {
+        .pass = (<span class="k">const</span> <span class="k">uint8_t</span> *)senha,
+        .pass_size = (<span class="k">uint32_t</span>)strlen(senha),
+        .salt = sal,
+        .salt_size = 16,
+    };
+    <span class="c">/* 19 MiB: no heap, porque na pilha não cabe */</span>
+    <span class="k">void</span> *area = malloc((<span class="k">size_t</span>)cfg.nb_blocks * 1024);
+    <span class="k">if</span> (area == <span class="k">NULL</span>) <span class="k">return</span> -1;
+    crypto_argon2(chave, 32, area, cfg, ent,
+                  crypto_argon2_no_extras);
+    free(area);
+    <span class="k">return</span> 0;
+}</pre></figure>
+      </div>
+      <div class="texto" style="margin:0">
+        <h3 style="color:var(--ink)">Da senha à chave</h3>
+        <p><code>crypto_argon2</code> recebe a configuração (algoritmo, memória em blocos de 1 KiB, passadas, faixas), as entradas (senha e sal) e os extras, que aqui ficam vazios (<code>crypto_argon2_no_extras</code>). Ele não aloca nada: quem chama entrega a área de trabalho, de <code>nb_blocks * 1024</code> bytes.</p>
+        <p>São 19 MiB, mais que os 8 MiB da pilha padrão do Linux (veja com <code>ulimit -s</code>). Por isso a área vai no <code>malloc</code>. Os parâmetros são fixos no enunciado: com outros números, a mesma senha dá outra chave, e o cofre do grupo não abre o arquivo de outro programa.</p>
+      </div>
+    </div>
+
+    <div class="duas codigos" style="margin-top:22px">
+      <figure class="cod"><figcaption>cripto.c, trecho cifrar</figcaption><pre class="code" tabindex="0"><span class="c">/* Cifra n bytes de claro; cifrado recebe n bytes e tag, 16.
+   O dado associado (ad) não é cifrado, mas entra na tag. */</span>
+<span class="k">int</span> cifrar(<span class="k">const</span> <span class="k">char</span> *senha, <span class="k">const</span> <span class="k">char</span> *ad,
+           <span class="k">const</span> <span class="k">uint8_t</span> *claro, <span class="k">size_t</span> n,
+           <span class="k">uint8_t</span> sal[16], <span class="k">uint8_t</span> nonce[24],
+           <span class="k">uint8_t</span> *cifrado, <span class="k">uint8_t</span> tag[16]) {
+    <span class="k">uint8_t</span> chave[32];
+    <span class="k">if</span> (bytes_aleatorios(sal, 16) != 0
+        || bytes_aleatorios(nonce, 24) != 0
+        || derivar_chave(senha, sal, chave) != 0)
+        <span class="k">return</span> -1;
+    crypto_aead_lock(cifrado, tag, chave, nonce,
+                     (<span class="k">const</span> <span class="k">uint8_t</span> *)ad, strlen(ad), claro, n);
+    crypto_wipe(chave, <span class="k">sizeof</span> chave);
+    <span class="k">return</span> 0;
+}</pre></figure>
+      <figure class="cod"><figcaption>cripto.c, trecho decifrar</figcaption><pre class="code" tabindex="0"><span class="c">/* 0 se a tag confere; -1 se a senha está errada, se algum byte
+   mudou ou se o ad não é o mesmo. Em -1, claro não vale nada. */</span>
+<span class="k">int</span> decifrar(<span class="k">const</span> <span class="k">char</span> *senha, <span class="k">const</span> <span class="k">char</span> *ad,
+             <span class="k">const</span> <span class="k">uint8_t</span> *cifrado, <span class="k">size_t</span> n,
+             <span class="k">const</span> <span class="k">uint8_t</span> sal[16], <span class="k">const</span> <span class="k">uint8_t</span> nonce[24],
+             <span class="k">const</span> <span class="k">uint8_t</span> tag[16], <span class="k">uint8_t</span> *claro) {
+    <span class="k">uint8_t</span> chave[32];
+    <span class="k">if</span> (derivar_chave(senha, sal, chave) != 0) <span class="k">return</span> -1;
+    <span class="k">int</span> r = crypto_aead_unlock(claro, tag, chave, nonce,
+                               (<span class="k">const</span> <span class="k">uint8_t</span> *)ad, strlen(ad),
+                               cifrado, n);
+    crypto_wipe(chave, <span class="k">sizeof</span> chave);
+    <span class="k">return</span> r;
+}</pre></figure>
+    </div>
+    <div class="texto" style="margin-top:14px">
+      <p><code>crypto_aead_lock(cifrado, tag, chave, nonce, ad, tam_ad, claro, n)</code> escreve n bytes em <code>cifrado</code> e 16 em <code>tag</code>. <code>crypto_aead_unlock</code> faz o caminho de volta e devolve 0 se a tag confere, ou -1 sem escrever nada que preste em <code>claro</code>. Não existe "senha quase certa": um caractere diferente na senha muda a chave inteira, e a tag não confere.</p>
+      <p>O texto em claro não precisa de <code>'\0'</code> no fim: cifre os <code>strlen(valor)</code> bytes e, ao decifrar, aloque n + 1 e ponha o <code>'\0'</code> você mesmo.</p>
+    </div>
+
+    <div class="duas lado" style="margin-top:22px">
+      <figure class="cod"><figcaption>cripto.c, trecho exemplo</figcaption><pre class="code" tabindex="0"><span class="k">int</span> main(<span class="k">void</span>) {
+    <span class="k">const</span> <span class="k">char</span> *texto = <span class="s">&quot;segredo&quot;</span>;
+    <span class="k">size_t</span> n = strlen(texto);
+    <span class="k">uint8_t</span> sal[16], nonce[24], tag[16], cif[64], v[64];
+
+    cifrar(<span class="s">&quot;abc&quot;</span>, <span class="s">&quot;chave1&quot;</span>, (<span class="k">const</span> <span class="k">uint8_t</span> *)texto, n,
+           sal, nonce, cif, tag);
+
+    <span class="c">/* senha certa e mesmo dado associado: decifra */</span>
+    <span class="k">if</span> (decifrar(<span class="s">&quot;abc&quot;</span>, <span class="s">&quot;chave1&quot;</span>, cif, n, sal, nonce, tag, v) == 0)
+        printf(<span class="s">&quot;certa:  %.*s\n&quot;</span>, (<span class="k">int</span>)n, (<span class="k">const</span> <span class="k">char</span> *)v);
+    <span class="c">/* senha errada: a tag não confere */</span>
+    <span class="k">if</span> (decifrar(<span class="s">&quot;abd&quot;</span>, <span class="s">&quot;chave1&quot;</span>, cif, n, sal, nonce, tag, v) != 0)
+        printf(<span class="s">&quot;errada: recusada\n&quot;</span>);
+    <span class="c">/* entrada renomeada no arquivo: o dado associado mudou */</span>
+    <span class="k">if</span> (decifrar(<span class="s">&quot;abc&quot;</span>, <span class="s">&quot;chave9&quot;</span>, cif, n, sal, nonce, tag, v) != 0)
+        printf(<span class="s">&quot;outra chave: recusada\n&quot;</span>);
+    <span class="c">/* um bit do cifrado trocado */</span>
+    cif[0] ^= 1;
+    <span class="k">if</span> (decifrar(<span class="s">&quot;abc&quot;</span>, <span class="s">&quot;chave1&quot;</span>, cif, n, sal, nonce, tag, v) != 0)
+        printf(<span class="s">&quot;adulterado: recusado\n&quot;</span>);
+    crypto_wipe(v, <span class="k">sizeof</span> v);
+    <span class="k">return</span> 0;
+}</pre></figure>
+      <div class="pilha">
+        <pre class="term" tabindex="0" aria-label="Compilar e rodar o exemplo"><span class="c"># no Linux, dentro de apoio/ do repositório</span>
+<span class="p">$</span> gcc -Wall -Wextra -std=c11 -DEXEMPLO \
+    -I../monocypher cripto.c aleatorio.c \
+    ../monocypher/monocypher.c -o cripto
+<span class="p">$</span> ./cripto
+certa:  segredo
+errada: recusada
+outra chave: recusada
+adulterado: recusado</pre>
+        <p class="nota" style="margin:0">O exemplo cifra <code>segredo</code> com a senha <code>abc</code> e o dado associado <code>chave1</code>, e mostra as três recusas que o cofre precisa ter: senha errada, entrada renomeada e um bit trocado no cifrado.</p>
+      </div>
+    </div>
+
+    <div class="cab" id="exemplos" style="margin-top:44px">
+      <p class="eyebrow">Três exemplos completos</p>
+      <h3 style="font-size:var(--t-lg)">Cifrar e decifrar com o Monocypher 4.0.2</h3>
+      <p>Três programas curtos em <code>apoio/exemplos_mono.c</code>, um por macro (<code>-DEX1</code>, <code>-DEX2</code>, <code>-DEX3</code>). O primeiro mostra só a API, com uma chave pronta; o segundo cifra com senha e imprime os campos do <code>safe.json</code>; o terceiro faz o caminho de volta a partir desses campos. As saídas abaixo são de execuções reais no Linux.</p>
+    </div>
+
+    <div class="duas lado">
+      <figure class="cod"><figcaption>exemplos_mono.c, trecho ex1</figcaption><pre class="code" tabindex="0"><span class="c">/* Exemplo 1: cifrar e decifrar com uma chave de 32 bytes pronta.
+   É o mínimo da API: lock cifra, unlock confere e decifra. */</span>
+<span class="k">int</span> main(<span class="k">void</span>) {
+    <span class="k">const</span> <span class="k">char</span> *texto = <span class="s">&quot;ola, cofre&quot;</span>;
+    <span class="k">size_t</span> n = strlen(texto);
+    <span class="k">uint8_t</span> chave[32], nonce[24], tag[16];
+    <span class="k">uint8_t</span> cifrado[64], claro[64];
+    <span class="k">char</span> hex[2 * 64 + 1];
+
+    bytes_aleatorios(chave, 32);      <span class="c">/* no cofre, vem da senha */</span>
+    bytes_aleatorios(nonce, 24);      <span class="c">/* novo a cada cifragem */</span>
+
+    <span class="c">/* cifrar: n bytes de texto viram n bytes de cifrado + tag */</span>
+    crypto_aead_lock(cifrado, tag, chave, nonce,
+                     <span class="k">NULL</span>, 0,                    <span class="c">/* sem ad */</span>
+                     (<span class="k">const</span> <span class="k">uint8_t</span> *)texto, n);
+    para_hex(cifrado, n, hex);
+    printf(<span class="s">&quot;cifrado: %s\n&quot;</span>, hex);
+    para_hex(tag, 16, hex);
+    printf(<span class="s">&quot;tag:     %s\n&quot;</span>, hex);
+
+    <span class="c">/* decifrar: 0 se a tag confere, -1 se algo mudou */</span>
+    <span class="k">if</span> (crypto_aead_unlock(claro, tag, chave, nonce, <span class="k">NULL</span>, 0,
+                           cifrado, n) == 0)
+        printf(<span class="s">&quot;claro:   %.*s\n&quot;</span>, (<span class="k">int</span>)n, (<span class="k">const</span> <span class="k">char</span> *)claro);
+
+    cifrado[0] ^= 1;                  <span class="c">/* troca um bit */</span>
+    <span class="k">if</span> (crypto_aead_unlock(claro, tag, chave, nonce, <span class="k">NULL</span>, 0,
+                           cifrado, n) != 0)
+        printf(<span class="s">&quot;um bit trocado: recusado\n&quot;</span>);
+
+    crypto_wipe(chave, <span class="k">sizeof</span> chave);
+    crypto_wipe(claro, <span class="k">sizeof</span> claro);
+    <span class="k">return</span> 0;
+}</pre></figure>
+      <div class="pilha">
+        <pre class="term" tabindex="0" aria-label="Compilar e rodar o exemplo 1"><span class="c"># no Linux, dentro de apoio/ do repositório</span>
+<span class="p">$</span> M="-I../monocypher ../monocypher/monocypher.c"
+<span class="p">$</span> gcc -Wall -Wextra -std=c11 -DEX1 exemplos_mono.c \
+    hex.c aleatorio.c $M -o ex1
+<span class="p">$</span> ./ex1
+cifrado: 2832532064eb69243357
+tag:     ae1a008ec567fdfad35f07375926250d
+claro:   ola, cofre
+um bit trocado: recusado</pre>
+        <div class="texto" style="margin:0">
+          <p><b>Exemplo 1: só a API.</b> <code>crypto_aead_lock</code> recebe o destino do cifrado, o destino da tag, a chave de 32 bytes, o nonce de 24, o dado associado (aqui nenhum: <code>NULL, 0</code>) e o texto. O cifrado tem o mesmo tamanho do texto: 10 bytes, 20 dígitos.</p>
+          <p><code>crypto_aead_unlock</code> recebe os mesmos ingredientes na ordem inversa e só escreve o texto se a tag conferir. Rode duas vezes: como a chave e o nonce são sorteados, o cifrado e a tag mudam a cada execução.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="duas lado" style="margin-top:22px">
+      <figure class="cod"><figcaption>exemplos_mono.c, trecho ex2</figcaption><pre class="code" tabindex="0"><span class="c">/* Exemplo 2: cifrar com senha e imprimir os campos do safe.json.
+   Uso: ./ex2 SENHA CHAVE TEXTO  (só no exemplo a senha vai no
+   argv; o cofre a lê da entrada padrão). */</span>
+<span class="k">int</span> main(<span class="k">int</span> argc, <span class="k">char</span> **argv) {
+    <span class="k">if</span> (argc != 4) {
+        fprintf(stderr, <span class="s">&quot;uso: %s SENHA CHAVE TEXTO\n&quot;</span>, argv[0]);
+        <span class="k">return</span> 1;
+    }
+    <span class="k">const</span> <span class="k">char</span> *senha = argv[1], *chave = argv[2], *texto = argv[3];
+    <span class="k">size_t</span> n = strlen(texto);
+    <span class="k">uint8_t</span> sal[16], nonce[24], k[32];
+    <span class="k">uint8_t</span> *cif = malloc(n + 16);           <span class="c">/* cifrado + tag */</span>
+    <span class="k">char</span> *hex = malloc(2 * (n + 24) + 1);    <span class="c">/* cabe nonce e valor */</span>
+    <span class="k">int</span> ok = cif != <span class="k">NULL</span> &amp;&amp; hex != <span class="k">NULL</span>
+             &amp;&amp; bytes_aleatorios(sal, 16) == 0
+             &amp;&amp; bytes_aleatorios(nonce, 24) == 0
+             &amp;&amp; derivar_chave(senha, sal, k) == 0;
+    <span class="k">if</span> (ok) {
+        <span class="c">/* a tag vai logo depois do cifrado: cif + n */</span>
+        crypto_aead_lock(cif, cif + n, k, nonce,
+                         (<span class="k">const</span> <span class="k">uint8_t</span> *)chave, strlen(chave),
+                         (<span class="k">const</span> <span class="k">uint8_t</span> *)texto, n);
+        crypto_wipe(k, <span class="k">sizeof</span> k);
+        para_hex(sal, 16, hex);
+        printf(<span class="s">&quot;\&quot;sal\&quot;: \&quot;%s\&quot;,\n&quot;</span>, hex);
+        para_hex(nonce, 24, hex);
+        printf(<span class="s">&quot;\&quot;nonce\&quot;: \&quot;%s\&quot;,\n&quot;</span>, hex);
+        para_hex(cif, n + 16, hex);
+        printf(<span class="s">&quot;\&quot;valor\&quot;: \&quot;%s\&quot;\n&quot;</span>, hex);
+    }
+    free(cif);
+    free(hex);
+    <span class="k">return</span> ok ? 0 : 1;
+}</pre></figure>
+      <div class="pilha">
+        <div class="texto" style="margin:0">
+          <p><b>Exemplo 2: o que o <code>--add --safe</code> grava.</b> A senha passa pelo Argon2id (<code>derivar_chave</code>, de <code>cripto.c</code>) com um sal novo, e o nome da chave entra como dado associado. A tag é escrita logo depois do cifrado (<code>cif + n</code>), então o <code>valor</code> sai com 7 + 16 = 23 bytes, 46 dígitos.</p>
+          <p>As três linhas são exatamente os campos de uma entrada segura do <code>safe.json</code>. A senha só vai no <code>argv</code> neste exemplo; no cofre ela é lida da entrada padrão, porque o <code>argv</code> fica visível no <code>ps</code> e no histórico da shell.</p>
+        </div>
+      </div>
+    </div>
+    <pre class="term" style="margin-top:12px" tabindex="0" aria-label="Compilar e rodar o exemplo 2"><span class="p">$</span> gcc -Wall -Wextra -std=c11 -DEX2 exemplos_mono.c \
+    hex.c aleatorio.c cripto.c $M -o ex2
+<span class="p">$</span> ./ex2 abc chave1 segredo
+"sal": "265ef80d1027830e9b3da266894364cf",
+"nonce": "c8bf09801a7202f35df367b5655c102421f1c7f887565cf0",
+"valor": "6859b7d5bf0b29f7d5406f484e5275fad77c473a8a212a"</pre>
+
+    <div class="duas lado" style="margin-top:22px">
+      <figure class="cod"><figcaption>exemplos_mono.c, trecho ex3</figcaption><pre class="code" tabindex="0"><span class="c">/* Exemplo 3: decifrar uma entrada lida do safe.json.
+   Só com a senha, usa a &quot;chave1&quot; do exemplo do enunciado
+   (a senha certa é abc). Uso: ./ex3 SENHA [CHAVE SAL NONCE VALOR] */</span>
+<span class="k">int</span> main(<span class="k">int</span> argc, <span class="k">char</span> **argv) {
+    <span class="k">const</span> <span class="k">char</span> *senha = argc &gt; 1 ? argv[1] : <span class="s">&quot;abc&quot;</span>;
+    <span class="k">const</span> <span class="k">char</span> *chave = <span class="s">&quot;chave1&quot;</span>;
+    <span class="k">const</span> <span class="k">char</span> *sal_hex = <span class="s">&quot;901d8d8aa295faa4ffdb1e5ee5a86d5f&quot;</span>;
+    <span class="k">const</span> <span class="k">char</span> *nonce_hex =
+        <span class="s">&quot;32f32549a97a2f3bbd452b099e7a11533d63152df378d687&quot;</span>;
+    <span class="k">const</span> <span class="k">char</span> *valor_hex =
+        <span class="s">&quot;93483263b3d1a102519f9d4a3480c8053fcf997843c6a8&quot;</span>;
+    <span class="k">if</span> (argc == 6) {
+        chave = argv[2];
+        sal_hex = argv[3];
+        nonce_hex = argv[4];
+        valor_hex = argv[5];
+    }
+    <span class="k">size_t</span> h = strlen(valor_hex);
+    <span class="k">if</span> (h % 2 != 0 || h &lt; 32) <span class="k">return</span> 4;      <span class="c">/* precisa da tag */</span>
+    <span class="k">size_t</span> n = h / 2 - 16;                   <span class="c">/* bytes do texto */</span>
+    <span class="k">uint8_t</span> sal[16], nonce[24], k[32];
+    <span class="k">uint8_t</span> *cif = malloc(n + 16);
+    <span class="k">char</span> *claro = malloc(n + 1);
+    <span class="k">int</span> r = 4;                               <span class="c">/* 4: hex inválido */</span>
+    <span class="k">if</span> (cif != <span class="k">NULL</span> &amp;&amp; claro != <span class="k">NULL</span>
+        &amp;&amp; de_hex(sal_hex, sal, 16) == 0
+        &amp;&amp; de_hex(nonce_hex, nonce, 24) == 0
+        &amp;&amp; de_hex(valor_hex, cif, n + 16) == 0
+        &amp;&amp; derivar_chave(senha, sal, k) == 0) {
+        r = crypto_aead_unlock((<span class="k">uint8_t</span> *)claro, cif + n, k, nonce,
+                               (<span class="k">const</span> <span class="k">uint8_t</span> *)chave, strlen(chave),
+                               cif, n) == 0 ? 0 : 3;
+        crypto_wipe(k, <span class="k">sizeof</span> k);
+    }
+    <span class="k">if</span> (r == 0) {
+        claro[n] = <span class="s">&#x27;\0&#x27;</span>;                 <span class="c">/* o cifrado não tem &#x27;\0&#x27; */</span>
+        printf(<span class="s">&quot;%s\n&quot;</span>, claro);
+        crypto_wipe(claro, n);
+    } <span class="k">else</span> <span class="k">if</span> (r == 3) {
+        fprintf(stderr, <span class="s">&quot;senha incorreta ou entrada adulterada\n&quot;</span>);
+    } <span class="k">else</span> {
+        fprintf(stderr, <span class="s">&quot;hexadecimal inválido\n&quot;</span>);
+    }
+    free(cif);
+    free(claro);
+    <span class="k">return</span> r;
+}</pre></figure>
+      <div class="pilha">
+        <pre class="term" tabindex="0" aria-label="Compilar e rodar o exemplo 3"><span class="p">$</span> gcc -Wall -Wextra -std=c11 -DEX3 exemplos_mono.c \
+    hex.c aleatorio.c cripto.c $M -o ex3
+<span class="c"># a chave1 do safe_exemplo.json do enunciado</span>
+<span class="p">$</span> ./ex3 abc
+segredo
+<span class="p">$</span> ./ex3 abd
+senha incorreta ou entrada adulterada
+<span class="p">$</span> echo $?
+3
+<span class="c"># ida e volta: os campos que o ex2 imprimiu</span>
+<span class="p">$</span> S=265ef80d1027830e9b3da266894364cf
+<span class="p">$</span> N=c8bf09801a7202f35df367b5655c102421f1c7f887565cf0
+<span class="p">$</span> V=6859b7d5bf0b29f7d5406f484e5275fad77c473a8a212a
+<span class="p">$</span> ./ex3 abc chave1 $S $N $V
+segredo
+<span class="p">$</span> ./ex3 abc chave2 $S $N $V
+senha incorreta ou entrada adulterada</pre>
+        <div class="texto" style="margin:0">
+          <p><b>Exemplo 3: o que o <code>--get</code> faz com uma entrada segura.</b> Converte os três campos de hexadecimal para bytes, separa a tag (os últimos 16 bytes do <code>valor</code>), deriva a chave com a senha e o sal gravados e chama <code>crypto_aead_unlock</code> com o nome da chave como dado associado.</p>
+          <p>A última linha mostra o papel do dado associado: com a senha certa e os mesmos bytes, mas outro nome de chave, a tag não confere. Os códigos de saída 3 e 4 são os mesmos que o enunciado pede ao cofre.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="tab" style="margin-top:22px">
+      <table>
+        <thead><tr><th>Função do Monocypher</th><th>Recebe</th><th>Devolve</th></tr></thead>
+        <tbody>
+          <tr><th><code>crypto_argon2</code></th><td>saída, tamanho da saída, área de trabalho, <code>crypto_argon2_config</code>, <code>crypto_argon2_inputs</code>, <code>crypto_argon2_extras</code></td><td>nada (<code>void</code>); a chave fica na saída</td></tr>
+          <tr><th><code>crypto_aead_lock</code></th><td>cifrado, tag[16], chave[32], nonce[24], ad, tamanho do ad, claro, tamanho</td><td>nada; cifrado e tag preenchidos</td></tr>
+          <tr><th><code>crypto_aead_unlock</code></th><td>claro, tag[16], chave[32], nonce[24], ad, tamanho do ad, cifrado, tamanho</td><td>0 se confere, -1 se não</td></tr>
+          <tr><th><code>crypto_wipe</code></th><td>ponteiro e tamanho</td><td>nada; zera a memória de um jeito que o compilador não remove</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="nota">Fora deste trabalho, as mesmas ideias aparecem com outros nomes. Na libsodium: <code>crypto_pwhash</code>, <code>crypto_aead_xchacha20poly1305_ietf_encrypt</code> e <code>randombytes_buf</code>. No OpenSSL: <code>EVP_aes_256_gcm</code> ou <code>EVP_chacha20_poly1305</code>, com nonce de 12 bytes, pequeno demais para sortear sem contar. O enunciado pede o Monocypher para que todos compilem sem instalar nada.</p>
+  </div>
+</section>
+
+<!-- ═══ makefile ═══ -->
+<section class="bloco" id="make">
+  <div class="wrap">
+    <div class="cab">
+      <p class="eyebrow">make etapa1, etapa2, etapa3, testes</p>
+      <h2>O Makefile do repositório e os testes por etapa</h2>
+      <p>O repositório do trabalho já vem com este Makefile. Ele compila os módulos do grupo junto com o Monocypher e roda o teste de cada etapa. Se o grupo criar outro arquivo <code>.c</code>, acrescente o nome em <code>MODULOS</code>; o resto não muda.</p>
+    </div>
+    <div class="duas lado">
+      <figure class="cod"><figcaption>Makefile</figcaption><pre class="code" tabindex="0"><span class="c"># Makefile do cofre (trabalho final de IMD0029). Roda no Linux.</span>
+<span class="c">#</span>
+<span class="c">#   make                 compila ./cofre</span>
+<span class="c">#   make etapa1          compila e roda testes/teste_dict.c (dict.c)</span>
+<span class="c">#   make etapa2          roda testes/etapa2.sh (arquivo.c e cofre.c)</span>
+<span class="c">#   make etapa3          roda testes/etapa3.sh (segredo.c e cofre.c)</span>
+<span class="c">#   make testes          as três etapas, nesta ordem</span>
+<span class="c">#   make ... SAN=1       liga o sanitizer (acesso inválido e vazamento)</span>
+<span class="c">#   make clean           apaga o que foi gerado</span>
+<span class="c">#</span>
+<span class="c"># Se o grupo criar outro módulo, acrescente o .c em MODULOS.</span>
+
+CC      = gcc
+CFLAGS  = -Wall -Wextra -std=c11 -Imonocypher
+ifdef SAN
+  CFLAGS += -g -fsanitize=address,undefined
+endif
+
+MODULOS = cofre.c dict.c arquivo.c segredo.c
+CRIPTO  = monocypher/monocypher.c
+
+<span class="c"># cofre e teste_dict recompilam sempre: trocar SAN=1 não pede make clean</span>
+cofre:
+	$(CC) $(CFLAGS) $(MODULOS) $(CRIPTO) -o cofre
+
+teste_dict:
+	$(CC) $(CFLAGS) -I. testes/teste_dict.c dict.c -o teste_dict
+
+etapa1: teste_dict
+	./teste_dict
+
+etapa2: cofre
+	bash testes/etapa2.sh
+
+etapa3: cofre
+	bash testes/etapa3.sh
+
+testes: etapa1 etapa2 etapa3
+	@echo &quot;todas as etapas passaram&quot;
+
+clean:
+	rm -rf cofre teste_dict safe.json safe.json.tmp \
+	       testes/obtida_etapa*.txt testes/tmp_etapa*
+
+.PHONY: cofre teste_dict etapa1 etapa2 etapa3 testes clean</pre></figure>
+      <div class="texto" style="margin:0">
+        <p><b>Etapa 1.</b> <code>make etapa1</code> compila <code>testes/teste_dict.c</code> com o <code>dict.c</code> do grupo. O teste só usa o <code>dict.h</code>, por isso o contrato não pode mudar. Ele busca todas as chaves logo depois de remover metade delas, na mesma execução: é ali que aparece uma remoção sem lápide, que os testes da linha de comando não enxergam (cada execução do <code>cofre</code> recarrega a tabela do arquivo).</p>
+        <p><b>Etapas 2 e 3.</b> <code>make etapa2</code> e <code>make etapa3</code> rodam o <code>cofre</code> em pastas temporárias e comparam a saída padrão e o código de saída de cada comando com <code>testes/esperadas/</code>. Na falha, as linhas com <code>&lt;</code> são o esperado e as com <code>&gt;</code> o que o programa fez; a saída inteira fica em <code>testes/obtida_etapaN.txt</code>.</p>
+        <p><code>-Imonocypher</code> permite escrever <code>#include "monocypher.h"</code> sem o caminho. <code>SAN=1</code> liga o sanitizer, que acusa acesso fora do vetor, uso depois do <code>free</code> e, no fim da execução, memória que vazou. Sem sanitizer, <code>valgrind --leak-check=full ./cofre --get x</code> faz a mesma conta de vazamentos.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ cuidados ═══ -->
+<section class="bloco" id="cuidados">
+  <div class="wrap">
+    <div class="cab">
+      <p class="eyebrow">Regras de ouro</p>
+      <h2>Dez erros que o teste, o sanitizer ou a correção vão pegar</h2>
+    </div>
+    <div class="regras">
+      <div class="regra"><div><h4>Sal e nonce novos a cada cifragem</h4><p>Inclusive no <code>--set</code>. O teste da etapa 3 confere que nenhum sal, nonce ou cifrado se repete no arquivo.</p></div></div>
+      <div class="regra"><div><h4>Nada de <code>rand()</code></h4><p>Bytes de cripto vêm do sistema operacional (<a href="#aleatorio">Aleatório</a>), e o relatório diz de onde.</p></div></div>
+      <div class="regra"><div><h4>A senha não sai da memória</h4><p>Nem no arquivo, nem num <code>printf</code> de depuração, nem como hash. E passa por <code>crypto_wipe</code> depois do uso.</p></div></div>
+      <div class="regra"><div><h4>O nome da chave é o dado associado</h4><p>No <code>lock</code> e no <code>unlock</code>. Sem ele, renomear uma entrada no arquivo passa despercebido.</p></div></div>
+      <div class="regra"><div><h4>Confira a tag antes de usar o texto</h4><p>Se <code>crypto_aead_unlock</code> devolveu -1, não imprima nada e saia com o código 3.</p></div></div>
+      <div class="regra"><div><h4>A saída padrão é só a resposta</h4><p>Mensagens, avisos e o <code>senha: </code> vão para <code>stderr</code>. Um "OK!" a mais em <code>stdout</code> quebra todos os testes.</p></div></div>
+      <div class="regra"><div><h4>Linha inteira, não palavra</h4><p><code>fgets</code> para a senha e leitor próprio para o JSON. <code>scanf("%s")</code> corta no primeiro espaço.</p></div></div>
+      <div class="regra"><div><h4>Grave no temporário e renomeie</h4><p>E confira o retorno do <code>fclose</code>. Um cofre pela metade não abre mais.</p></div></div>
+      <div class="regra"><div><h4>A área do Argon2 vai no heap</h4><p>19 MiB num vetor local estoura a pilha, e o programa morre sem mensagem.</p></div></div>
+      <div class="regra"><div><h4>Não entregue o que se gera</h4><p>Sem executáveis, sem <code>safe.json</code> e sem <code>testes/obtida_etapa*.txt</code> no envio (<code>make clean</code> ajuda).</p></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ referências ═══ -->
+<section class="bloco" id="refs">
+  <div class="wrap">
+    <div class="cab">
+      <p class="eyebrow">Referências</p>
+      <h2>Fontes</h2>
+      <p>Normas, RFCs, o artigo do Argon2 e a documentação de cada função citada. As fontes de função hash e de colisões estão em <a href="algoritmos_hash.html#refs">algoritmos_hash.html</a> e <a href="cenarios.html#refs">cenarios.html</a>. Links conferidos em novembro de 2026.</p>
+    </div>
+    <ol class="refs">
+      <li id="r1"><div><span class="tipo">norma</span>ISO/IEC 9899:2011. <i>Programming languages: C</i>. Seção 7.21, Input/output &lt;stdio.h&gt; (<code>fopen</code>, <code>fread</code>, <code>fseek</code>, <code>ftell</code>, <code>rename</code>, <code>remove</code>). Rascunho público N1570: <a href="https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf">open-std.org</a>.</div></li>
+      <li id="r2"><div><span class="tipo">livro</span>KERNIGHAN, B. W.; RITCHIE, D. M. <i>The C Programming Language</i>. 2. ed. Prentice Hall, 1988. Cap. 7, Input and Output, e Apêndice B. Não está em refs/ da disciplina.</div></li>
+      <li id="r3"><div><span class="tipo">norma</span>THE OPEN GROUP. <i>POSIX.1-2017 (IEEE Std 1003.1-2017)</i>: <code>rename</code>. <a href="https://pubs.opengroup.org/onlinepubs/9699919799/functions/rename.html">pubs.opengroup.org</a>.</div></li>
+      <li id="r4"><div><span class="tipo">norma</span>BRAY, T. (ed.). <i>The JavaScript Object Notation (JSON) Data Interchange Format</i>. RFC 8259, 2017. doi:<a href="https://doi.org/10.17487/RFC8259">10.17487/RFC8259</a>.</div></li>
+      <li id="r5"><div><span class="tipo">norma</span>THE OPEN GROUP. <i>POSIX.1-2017</i>: <code>termios.h</code>, <code>tcgetattr</code>, <code>tcsetattr</code> e <code>isatty</code>. <a href="https://pubs.opengroup.org/onlinepubs/9699919799/basedefs/termios.h.html">pubs.opengroup.org</a>.</div></li>
+      <li id="r6"><div><span class="tipo">doc.</span><i>getrandom(2)</i>, Linux man-pages. <a href="https://man7.org/linux/man-pages/man2/getrandom.2.html">man7.org</a>.</div></li>
+      <li id="r7"><div><span class="tipo">doc.</span>VAILLANT, L. et al. <i>Monocypher 4.0.2: manual</i> (<code>crypto_aead_lock</code>, <code>crypto_argon2</code>, <code>crypto_wipe</code>). Licença BSD-2 ou CC0. <a href="https://monocypher.org/manual/">monocypher.org</a>.</div></li>
+      <li id="r8"><div><span class="tipo">conferência</span>BIRYUKOV, A.; DINU, D.; KHOVRATOVICH, D. Argon2: new generation of memory-hard functions for password hashing and other applications. In: <i>IEEE European Symposium on Security and Privacy (EuroS&amp;P)</i>, p. 292-302, 2016. doi:<a href="https://doi.org/10.1109/EuroSP.2016.31">10.1109/EuroSP.2016.31</a>.</div></li>
+      <li id="r9"><div><span class="tipo">norma</span>BIRYUKOV, A. et al. <i>Argon2 Memory-Hard Function for Password Hashing and Proof-of-Work Applications</i>. RFC 9106, 2021. doi:<a href="https://doi.org/10.17487/RFC9106">10.17487/RFC9106</a>.</div></li>
+      <li id="r10"><div><span class="tipo">doc.</span>OWASP. <i>Password Storage Cheat Sheet</i>: Argon2id com no mínimo 19 MiB, 2 iterações e paralelismo 1. <a href="https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html">cheatsheetseries.owasp.org</a>.</div></li>
+      <li id="r11"><div><span class="tipo">periódico</span>BELLARE, M.; NAMPREMPRE, C. Authenticated encryption: relations among notions and analysis of the generic composition paradigm. <i>Journal of Cryptology</i>, 21(4), p. 469-491, 2008. doi:<a href="https://doi.org/10.1007/s00145-008-9026-x">10.1007/s00145-008-9026-x</a>.</div></li>
+      <li id="r12"><div><span class="tipo">norma</span>NIR, Y.; LANGLEY, A. <i>ChaCha20 and Poly1305 for IETF Protocols</i>. RFC 8439, 2018. doi:<a href="https://doi.org/10.17487/RFC8439">10.17487/RFC8439</a>.</div></li>
+      <li id="r13"><div><span class="tipo">rascunho</span>ARCISZEWSKI, S. <i>XChaCha: eXtended-nonce ChaCha and AEAD_XChaCha20_Poly1305</i>. IETF Internet-Draft draft-irtf-cfrg-xchacha. <a href="https://datatracker.ietf.org/doc/draft-irtf-cfrg-xchacha/">datatracker.ietf.org</a>.</div></li>
+    </ol>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">Prof. Alexandre Varella · IMD/UFRN · IMD0029 Estrutura de Dados Básicas I · 2026.2. Material de apoio do trabalho final; o código desta página está na pasta <code>apoio/</code> do repositório.</div>
+</footer>
+
+</body>
+</html>
