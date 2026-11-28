@@ -10,20 +10,69 @@
 #include <stdlib.h>
 #include <string.h>
 
+typedef struct No{
+    char *chave;
+    Entrada entrada;
+    struct No *prox;
+}No;
+
 struct Dict {
-    /* TODO: os campos da tabela (os baldes, n, m, ...) */
+
     size_t n;
+    size_t m;
+    No **baldes;
 };
 
 /* TODO: a função hash, que lê os bytes da chave. */
 
 Dict *dict_criar(size_t capacidade) {
-    (void)capacidade;
-    return NULL;                               /* TODO */
+    Dict *d = malloc(sizeof(Dict));
+    if(d == NULL)
+        return NULL; 
+
+    if(capacidade == 0)
+        capacidade = 4;
+    
+    d->n = 0;
+    d->m = capacidade;
+    
+    d->baldes = malloc(d->m * sizeof(No*));
+    
+    if(d->baldes == NULL){
+        free(d);
+        return NULL/* TODO */
+    }
+
+    for (size_t i = 0; i < d-> m; i++)
+        d->baldes[i] = NULL;
+
+    return d;
 }
 
 void dict_destruir(Dict *d) {
-    (void)d;                                   /* TODO */
+    if(d == NULL)
+        return;
+    
+    for (size_t i = 0; i < d->m;i++)
+    {
+        No *no = d->baldes[i];
+
+        while ( no != Null)
+        {
+            No *prox = no ->prox;
+            free(no ->chave);
+
+            free(no ->entrada.valor);
+            free(no ->entrada.sal);
+            free(no ->entrada.nonce);
+
+            free(no);
+
+            no = prox;
+        }
+    }
+    free(d->baldes);
+    free(d);    
 }
 
 int dict_inserir(Dict *d, const char *chave, const Entrada *e) {
@@ -42,13 +91,14 @@ int dict_remover(Dict *d, const char *chave) {
 }
 
 size_t dict_tamanho(const Dict *d) {
-    (void)d;
-    return 0;                                  /* TODO */
+
+    return d->n;                              
 }
 
 double dict_carga(const Dict *d) {
-    (void)d;
-    return 0.0;                                /* TODO */
+
+    return (double) d->n / d->m;
+    
 }
 
 void dict_percorrer(const Dict *d,
