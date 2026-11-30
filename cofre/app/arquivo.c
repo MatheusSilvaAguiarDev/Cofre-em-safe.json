@@ -314,8 +314,6 @@ fim:
     return ok ? 0 : -1;
 }
 
-/* ------------------------------------------------------------------ */
-
 static int escrever_string(FILE *f, const char *s) {
     const unsigned char *p = (const unsigned char *)s;
     if (fputc('"', f) == EOF) return -1;
