@@ -55,7 +55,7 @@ static int interpretar(int argc, char **argv, Operacao *op, int *safe,
         return 0;
     }
     if (argc >= 3 && strcmp(argv[1], "--add") == 0) {
-        if (argc == 4) {
+        if (argc == 4 && strcmp(argv[2], "--safe") != 0) {
             *op = OP_ADD;
             *chave = argv[2];
             *valor = argv[3];
@@ -138,8 +138,10 @@ int main(int argc, char **argv) {
     if (op == OP_ADD || op == OP_SET) {
         Entrada e;
         if (nova.valor != NULL) {
-            e = nova;                       /* entrada cifrada (etapa 3) */
-            nova.valor = nova.sal = nova.nonce = NULL;
+            /* entrada cifrada (etapa 3): e aponta para os mesmos buffers
+               de nova. dict_inserir copia o conteúdo; nova continua dona
+               dos buffers originais e os libera em "fim". */
+            e = nova;
         } else {
             e.safe = 0;
             e.valor = (char *)valor;
