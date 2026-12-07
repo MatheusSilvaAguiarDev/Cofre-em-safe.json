@@ -122,7 +122,6 @@ void dict_destruir(Dict *d) {
     free(d);    
 }
 /*função auxiliar para substituir o 'strdup'*/ 
-/*seguindo conselho da IA para não vazar memória*/
 static char *copiar_string(const char *s)
 {
     if (s == NULL)
