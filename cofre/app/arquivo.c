@@ -1,10 +1,3 @@
-/* arquivo.c: leitor e escritor do safe.json (etapa 2).
- *
- * Parser enxuto para o subconjunto de JSON do enunciado: espaços e quebras
- * livres, ordem livre dos campos, apenas \" e \\ como escapes. Entradas
- * seguras são lidas e gravadas de volta intactas (sal, nonce e valor em
- * hex), sem que este módulo saiba decifrar.
- */
 #include "arquivo.h"
 
 #include <errno.h>
@@ -16,6 +9,7 @@ typedef struct {
     const char *p;
 } Parser;
 
+/* pula espaços \n, \r e tabs. */
 static void pular_espacos(Parser *ps) {
     while (*ps->p == ' ' || *ps->p == '\t'
            || *ps->p == '\n' || *ps->p == '\r') {
@@ -23,7 +17,7 @@ static void pular_espacos(Parser *ps) {
     }
 }
 
-/* hex com tamanho exato (esperado != 0) ou apenas mínimo/minimo par. */
+/* verifica se um código hex é válido. */
 static int eh_hex(const char *s, size_t esperado, size_t minimo) {
     size_t n = strlen(s);
     if (n == 0 || n % 2 != 0 || n < minimo) return 0;
@@ -38,7 +32,7 @@ static int eh_hex(const char *s, size_t esperado, size_t minimo) {
     return 1;
 }
 
-/* Lê uma string JSON, decodificando \" e \\. O resultado é malloc. */
+/* Lê uma string JSON, e armazená-a na memória por meio de malloc. */
 static int ler_string(Parser *ps, char **out) {
     size_t cap = 16, n = 0;
     char *buf;
@@ -92,7 +86,7 @@ static int ler_string(Parser *ps, char **out) {
     return 0;
 }
 
-/* Ignora o valor de um campo desconhecido (string, número, objeto etc.). */
+/* Ignora o valor de um campo desconhecido. */
 static int pular_valor(Parser *ps) {
     int profundidade = 0;
 
@@ -121,6 +115,7 @@ static int pular_valor(Parser *ps) {
     }
 }
 
+/* Lê true e false. */
 static int ler_bool(Parser *ps, int *valor) {
     pular_espacos(ps);
     if (strncmp(ps->p, "true", 4) == 0) {
@@ -136,7 +131,7 @@ static int ler_bool(Parser *ps, int *valor) {
     return -1;
 }
 
-/* Lê o objeto de uma entrada: safe, valor e, se houver, sal e nonce. */
+/* Lê o objeto de uma entrada: safe, valor e sal e nonce se existirem. */
 static int ler_entrada(Parser *ps, Entrada *e) {
     char *valor = NULL, *sal = NULL, *nonce = NULL;
     int tem_safe = 0, tem_valor = 0, safe = 0;
