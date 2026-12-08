@@ -190,4 +190,61 @@ Foi adotada uma validação moderada:
 
 ### 3. Tratamento de Falhas na Escrita
 
-Falhas durante a gravação do arquivo resultam no código de saída:
+Falhas durante a gravação do arquivo resultam no código de saída: `4`
+
+## Etapa 3
+
+### Arquivos Modificados
+
+- app/segredo.c
+- app/cofre.c
+
+### segredo.c
+
+#### Funcionalidades Implementadas
+
+Implementada a leitura de senha sem eco de terminal, usando termios para desligar a flag ECHO quando a entrada padrão é um terminal (isatty); quando a entrada vem de um pipe (como nos testes automatizados), a leitura ocorre diretamente, sem tentativa de alterar o terminal. A linha inteira é lida com fgets e a quebra de linha final é removida com strcspn.
+
+Implementada a derivação de chave com Argon2id (CRYPTO_ARGON2_ID, 19456 blocos de 1 KiB, 2 passadas, 1 faixa), conforme os parâmetros mínimos recomendados pela OWASP. A área de trabalho do Argon2 (19 MiB) é alocada no heap, por não caber na pilha padrão do Linux.
+
+Implementada a cifragem com XChaCha20-Poly1305 (crypto_aead_lock), usando o nome da chave do cofre como dado associado (AEAD): qualquer alteração no nome da chave dentro do safe.json invalida a tag de autenticação na decifragem. Sal (16 bytes) e nonce (24 bytes) são gerados a cada cifragem via getrandom, nunca reaproveitados, inclusive em operações de --set.
+
+Implementada a decifragem com crypto_aead_unlock, que recusa o texto sempre que a tag não confere — por senha incorreta, por renomeação da chave no arquivo ou por qualquer byte alterado no sal, nonce ou valor cifrado. Nesses casos, nenhum dado é escrito em claro e a função devolve NULL.
+
+Todas as conversões entre bytes e o formato hexadecimal usado no safe.json (sal, nonce, valor cifrado + tag) foram implementadas localmente em segredo.c, sem depender de biblioteca externa.
+
+#### Proteção da Senha e da Chave em Memória
+
+A senha nunca é gravada em arquivo, impressa em stdout ou usada em mensagens de depuração. Após a derivação da chave e após o uso de qualquer buffer sensível (chave derivada, área de trabalho do Argon2, texto decifrado em caso de falha), os buffers correspondentes são apagados com crypto_wipe, que zera a memória de um jeito que o compilador não elimina por otimização.
+
+#### De Onde Vêm os Bytes Aleatórios
+
+Sal e nonce são obtidos via getrandom, chamada do kernel Linux que usa a mesma fonte de entropia do /dev/urandom. Não é utilizado rand() em nenhum ponto do código: essa função não é adequada para fins criptográficos, pois sua semente é previsível.
+
+### cofre.c (ajustes na etapa 3)
+
+Durante a integração da etapa 3, dois ajustes foram feitos no fluxo principal, compartilhado entre as etapas 2 e 3:
+
+1. _Validação de argumentos do --add --safe sem valor_: a chamada ./cofre --add --safe CHAVE (sem o valor) estava sendo interpretada como um --add comum, tratando --safe como se fosse a própria chave. Corrigida a condição de parsing para que esse caso retorne corretamente código 1 (uso incorreto).
+
+2. _Vazamento de memória na inserção de entradas cifradas_: ao transferir a entrada cifrada (retornada por segredo_cifrar) para o dicionário, os ponteiros do buffer original eram zerados antes da liberação no fim da execução, fazendo com que free fosse chamado sobre NULL em vez do buffer alocado. Corrigido para que a liberação ocorra sobre os ponteiros originais após dict_inserir copiar o conteúdo. Identificado com AddressSanitizer (SAN=1).
+
+### O Que o safe.json Revela Sem a Senha
+
+Mesmo sem a senha, quem abre o safe.json consegue ver: todas as chaves do cofre (os nomes), quais entradas são seguras ("safe": true) e o tamanho aproximado de cada valor seguro, já que o texto cifrado tem o mesmo tamanho do texto original mais 16 bytes de tag. Não é possível recuperar o valor em si, nem inferir a senha usada, mas o tamanho pode vazar informação (por exemplo, distinguir uma senha curta de uma frase longa). Para reduzir esse vazamento, seria possível acolchoar (pad) os valores para um tamanho fixo antes de cifrar, ao custo de gravar mais bytes no arquivo.
+
+### Custo das Operações da Etapa 3
+
+| Operação                          | Custo                                                                          |
+| --------------------------------- | ------------------------------------------------------------------------------ |
+| segredo_ler_senha                 | O(k), k = tamanho da senha digitada                                            |
+| Derivação de chave (Argon2id)     | custo fixo por chamada (~0,15 s), independente do tamanho da senha ou do valor |
+| segredo_cifrar / segredo_decifrar | O(n), n = tamanho do valor, além do custo fixo da derivação de chave           |
+
+Como cada execução do cofre recarrega e regrava o safe.json inteiro (etapa 2), o custo total de uma operação segura é dominado pela derivação de chave (Argon2id), não pelo tamanho do arquivo.
+
+### Quem Conduziu Cada Etapa
+
+Etapa 1 conduzida por Matheus Aguiar.
+Etapa 2 conduzida por Almir.
+Etapa 3 conduzida por Gabriel Sena.
